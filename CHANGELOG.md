@@ -4,6 +4,19 @@ What changed in each release of Pulse Check. The section for a version is
 also its release notes on GitHub, which is what HACS shows when it offers
 the update.
 
+## Unreleased
+
+### Changed
+- Pulse Check has a category, *Computers & network › Monitoring*, the one
+  Home Assistant gives Ping and Uptime Kuma, for browsing the Marketplace.
+
+### Fixed
+- The notes on how the workflows are pinned, 0.2.21's here included, said
+  more than was true. The actions of the release workflow are fixed by
+  their pinned commits. Hassfest and the HACS validation, which run on each
+  push with a token that can only read, are pinned but run container
+  images that are not, so what they run can change. The README now says so.
+
 ## 0.2.23 - 2026-11-28
 
 ### Fixed

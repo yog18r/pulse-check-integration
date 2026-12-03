@@ -573,7 +573,7 @@ Pulse Check needs no accounts, passwords or keys of its own, and talks to no out
 - **The network.** A device is pinged only at a private address Home Assistant already holds for it (see [Asking before quiet](#how-detection-works)), never one looked up by name, and only when it is about to be marked quiet or an administrator asks.
 - **What is stored** in `.storage/pulse_check.data`: per-device settings, snoozes, when each device was last heard from, notification state, and battery replacements and charges. It is included in Home Assistant's backups like the rest of `.storage`, and deleted when Pulse Check is removed.
 - **Diagnostics** leave out names, ids, addresses and anything typed in (see [Reporting a problem](#reporting-a-problem)).
-- **Releases** are built by GitHub Actions from the tagged commit, with every action pinned to a commit.
+- **Releases** are built by GitHub Actions from the tagged commit. Every action in the release workflow, the only one that can write to the repository, is pinned to a commit. Two of the checks on each push, hassfest and HACS validation, are pinned too but run container images that are not, with a token that can only read.
 
 ## Reporting a problem
 

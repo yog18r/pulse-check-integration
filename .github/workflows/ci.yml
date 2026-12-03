@@ -11,10 +11,13 @@ permissions:
   contents: read
 
 # Every action is pinned to a commit, with its version beside it for
-# Dependabot, so a moved tag or branch cannot change what runs. The HACS
-# action tags no releases (its last was 22.5.0, in 2022), so Dependabot
-# cannot offer its updates: move its pin to the newest commit on main now
-# and then, so the checks stay those HACS applies.
+# Dependabot. For most that fixes what runs. Not for two: hassfest and the
+# HACS action each run a container image their pinned commit does not pin
+# (ghcr.io/home-assistant/hassfest and ghcr.io/hacs/action:main), so what
+# they check, and what runs, follows those images. Their token can only
+# read, and they publish nothing: the release workflow uses neither. The
+# HACS action tags no releases (its last was 22.5.0, in 2022), so
+# Dependabot cannot offer updates to its pin.
 
 jobs:
   checks:

@@ -5,6 +5,9 @@
     "lovelace",
     "recorder"
   ],
+  "categories": [
+    "computers_network.monitoring"
+  ],
   "codeowners": [
     "@yog18r"
   ],
