@@ -43,6 +43,10 @@ interface Props {
   onUnsnooze?: ((device: DeviceHealth) => void) | undefined;
   /** On the Actions tab in integration mode: "I did it". Absent otherwise. */
   onDone?: ((device: DeviceHealth) => void) | undefined;
+  /** Ask a quiet device whether it is there. Absent for those who may not. */
+  onPing?: ((device: DeviceHealth) => void) | undefined;
+  /** True while it is being asked, which can take some ten seconds. */
+  pinging?: boolean;
 }
 
 function connectivityLabel(device: DeviceHealth, t: Translator): string {
@@ -64,6 +68,8 @@ export function DeviceRow({
   onSnooze,
   onUnsnooze,
   onDone,
+  onPing,
+  pinging = false,
 }: Props) {
   const t = useT();
   const id = useId();
@@ -207,19 +213,39 @@ export function DeviceRow({
         </button>
       )}
 
-      {snoozable && (
-        <SnoozeMenu
-          deviceName={device.name}
-          snoozedUntil={device.snoozedUntil}
-          snoozedIndefinitely={device.snoozedIndefinitely}
-          onSnooze={(choice) => {
-            onSnooze(device, choice);
-          }}
-          onUnsnooze={() => {
-            onUnsnooze(device);
-          }}
-        />
-      )}
+      <span className="rowactions">
+        {/* `aria-disabled`, not `disabled`: a disabled button drops the focus. */}
+        {onPing !== undefined && device.isQuiet && (
+          <button
+            type="button"
+            className="ping"
+            aria-label={t.t(pinging ? 'row.pinging_label' : 'row.ping_label', {
+              name: device.name,
+            })}
+            title={t.t('row.ping_title')}
+            aria-disabled={pinging}
+            onClick={() => {
+              if (!pinging) onPing(device);
+            }}
+          >
+            {pinging ? '⏳' : '📶'}
+          </button>
+        )}
+
+        {snoozable && (
+          <SnoozeMenu
+            deviceName={device.name}
+            snoozedUntil={device.snoozedUntil}
+            snoozedIndefinitely={device.snoozedIndefinitely}
+            onSnooze={(choice) => {
+              onSnooze(device, choice);
+            }}
+            onUnsnooze={() => {
+              onUnsnooze(device);
+            }}
+          />
+        )}
+      </span>
     </li>
   );
 }

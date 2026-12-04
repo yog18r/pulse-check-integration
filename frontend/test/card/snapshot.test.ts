@@ -7,6 +7,7 @@ import {
   MAX_TEXT,
   parseDevice,
   parseSnapshot,
+  pingDevice,
   subscribeSnapshots,
   type Snapshot,
 } from '../../src/card/snapshot';
@@ -328,5 +329,26 @@ describe('loadHistory and services', () => {
     await expect(
       callPulseCheck(undefined, 'unsnooze', { device_id: 'x' }),
     ).resolves.toBeUndefined();
+  });
+});
+
+describe('pingDevice', () => {
+  const answering = (result: unknown) => {
+    const { hass, callService } = fakeHass();
+    callService.mockReturnValue(Promise.resolve(result));
+    return pingDevice(hass, 'dev_a');
+  };
+
+  it('gives the outcome of the response', async () => {
+    expect(await answering({ response: { outcome: 'pings_not_allowed' } })).toBe(
+      'pings_not_allowed',
+    );
+  });
+
+  it('takes anything it does not know for a failure', async () => {
+    for (const odd of [undefined, null, {}, { response: null }, { response: { outcome: 'new' } }]) {
+      expect(await answering(odd)).toBe('failed');
+    }
+    expect(await pingDevice(undefined, 'dev_a')).toBe('failed');
   });
 });

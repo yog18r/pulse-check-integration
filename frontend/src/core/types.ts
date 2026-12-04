@@ -110,6 +110,10 @@ export interface HassLike {
     domain: string,
     service: string,
     data?: Record<string, unknown>,
+    target?: undefined,
+    notifyOnError?: boolean,
+    /** Ask for the action's response: the promise then gives `{ response }`. */
+    returnResponse?: boolean,
   ) => Promise<unknown>;
 }
 

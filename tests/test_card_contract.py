@@ -16,7 +16,7 @@ import os
 from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, cast, get_args
 
 from custom_components.pulse_check.core.cycles import Estimate
 from custom_components.pulse_check.core.models import (
@@ -28,6 +28,7 @@ from custom_components.pulse_check.core.models import (
     UnavailablePart,
 )
 from custom_components.pulse_check.core.summarise import Summary
+from custom_components.pulse_check.ping import PingOutcome
 from custom_components.pulse_check.websocket import _history_result
 
 if TYPE_CHECKING:
@@ -134,3 +135,13 @@ def _key(field: str) -> str:
     """snake_case field -> the card's camelCase key."""
     head, *rest = field.split("_")
     return head + "".join(part.title() for part in rest)
+
+
+def test_the_card_knows_every_ping_outcome() -> None:
+    """The card has a text for each, in English (its own tests check the rest)."""
+    src = Path(__file__).parents[1] / "frontend" / "src"
+    known = (src / "card" / "snapshot.ts").read_text(encoding="utf-8")
+    texts = (src / "i18n" / "en.ts").read_text(encoding="utf-8")
+    for outcome in get_args(PingOutcome):
+        assert f"'{outcome}'," in known, outcome
+        assert f"'ping.{outcome}':" in texts, outcome

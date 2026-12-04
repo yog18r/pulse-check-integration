@@ -184,10 +184,11 @@ a.noticebutton {
   list-style: none;
   margin: 0;
   padding: 4px 0;
+  container-type: inline-size;
 }
 
-/* The row button fills the width; the optional Done button and the snooze
-   control each take a column after it, never a second line. */
+/* The row button fills the width; the optional Done button, and the ping and
+   snooze controls, each take a column after it, never a second line. */
 .row {
   display: grid;
   grid-template-columns: 1fr;
@@ -425,13 +426,29 @@ a.noticebutton {
   color: var(--primary-color, #03a9f4);
 }
 
-/* ---- snooze control --------------------------------------------------- */
+/* ---- ping and snooze controls ----------------------------------------- */
+
+.rowactions {
+  display: flex;
+  align-items: center;
+}
+/* On a narrow card (a phone) the two stack, so a row with both leaves its
+   name as much room as a row with one. */
+@container (max-width: 400px) {
+  .rowactions {
+    flex-direction: column;
+  }
+  .rowactions .ping {
+    margin-right: 8px;
+  }
+}
 
 .snoozewrap {
   position: relative;
   display: inline-flex;
 }
 
+.ping,
 .snooze {
   appearance: none;
   background: none;
@@ -446,6 +463,16 @@ a.noticebutton {
   opacity: 0.55;
 }
 
+.ping {
+  flex: none;
+  margin-right: 0;
+}
+.ping[aria-disabled='true'] {
+  cursor: progress;
+}
+
+.ping:hover,
+.ping:focus-visible,
 .snooze:hover,
 .snooze:focus-visible,
 .snooze[aria-expanded='true'] {
@@ -453,6 +480,7 @@ a.noticebutton {
   background: var(--secondary-background-color, #f0f0f0);
 }
 
+.ping:focus-visible,
 .snooze:focus-visible {
   outline: 2px solid var(--primary-color, #03a9f4);
 }

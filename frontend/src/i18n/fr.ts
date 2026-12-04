@@ -87,6 +87,22 @@ export const fr: Catalog = {
   'hint.snoozed_indefinitely':
     "{name} reste en veille jusqu'à ce que vous l'annuliez. Pour ne plus le voir du tout dans Pulse Check, ignorez-le plutôt dans les réglages par appareil de Pulse Check.",
   'hint.dismiss': 'Compris',
+
+  'row.ping_label': 'Pinguer {name}',
+  'row.pinging_label': 'Ping de {name} en cours…',
+  'row.ping_title': "Ping : demander maintenant à cet appareil s'il est là",
+  'ping.answered': '{name} a répondu et compte donc comme entendu maintenant.',
+  'ping.no_answer': "{name} n'a pas répondu. Il est peut-être éteint, hors de portée ou en veille.",
+  'ping.no_address':
+    "{name} ne peut pas être pingué : Home Assistant ne connaît pas son adresse. Si l'appareil a un capteur d'adresse IP désactivé, activez-le.",
+  'ping.part_of_another_device':
+    "{name} fait partie d'un autre appareil et ne peut pas être pingué seul.",
+  'ping.zwave_unavailable': "Z-Wave JS n'a pas pu pinguer {name}.",
+  'ping.pings_not_allowed':
+    "{name} n'a pas été pingué : ce système n'autorise pas les pings réseau. Le journal de Home Assistant indique comment les autoriser.",
+  'ping.failed':
+    "Le ping de {name} s'est mal passé. Le journal de Home Assistant en donne peut-être la raison.",
+  'failed.ping': 'Impossible de pinguer {name}.',
   'rows.show_more': { one: 'Afficher {count} de plus', other: 'Afficher {count} de plus' },
   'rows.show_less': 'Afficher moins',
   'integration.title': 'Intégration : {platform}',

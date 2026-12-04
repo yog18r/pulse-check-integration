@@ -129,6 +129,22 @@ export const pl: Catalog = {
     '{name} pozostanie wyciszone, dopóki tego nie cofniesz. Jeśli nie chcesz go w ogóle widzieć w Pulse Check, zignoruj je w ustawieniach urządzeń Pulse Check.',
   'hint.dismiss': 'Rozumiem',
 
+  'row.ping_label': 'Pinguj: {name}',
+  'row.pinging_label': 'Pingowanie: {name}…',
+  'row.ping_title': 'Ping: zapytaj teraz to urządzenie, czy jest dostępne',
+  'ping.answered': '{name}: jest odpowiedź, więc liczy się jako słyszane teraz.',
+  'ping.no_answer': '{name}: brak odpowiedzi. Może być wyłączone, poza zasięgiem lub uśpione.',
+  'ping.no_address':
+    '{name}: nie można pingować, bo Home Assistant nie zna adresu. Jeśli urządzenie ma wyłączony czujnik adresu IP, włącz go.',
+  'ping.part_of_another_device':
+    '{name}: to część innego urządzenia, więc nie można pingować jej osobno.',
+  'ping.zwave_unavailable': 'Z-Wave JS nie mógł pingować: {name}.',
+  'ping.pings_not_allowed':
+    '{name}: nie pingowano, bo ten system nie pozwala na pingi sieciowe. Dziennik Home Assistant mówi, jak na nie zezwolić.',
+  'ping.failed':
+    '{name}: coś poszło nie tak podczas pingowania. Dziennik Home Assistant może podać przyczynę.',
+  'failed.ping': 'Nie udało się pingować: {name}.',
+
   'rows.show_more': {
     one: 'Pokaż jeszcze {count}',
     few: 'Pokaż jeszcze {count}',

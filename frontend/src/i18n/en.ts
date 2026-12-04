@@ -104,6 +104,21 @@ export const en = {
     "{name} stays snoozed until you unsnooze it. To stop seeing it in Pulse Check at all, ignore it in Pulse Check's per-device settings instead.",
   'hint.dismiss': 'Got it',
 
+  'row.ping_label': 'Ping {name}',
+  'row.pinging_label': 'Pinging {name}…',
+  'row.ping_title': 'Ping: ask this device now whether it is there',
+  'ping.answered': '{name} answered, so it counts as heard from now.',
+  'ping.no_answer': '{name} did not answer. It may be off, out of reach or asleep.',
+  'ping.no_address':
+    '{name} cannot be pinged: Home Assistant does not know its address. If the device has an IP address sensor that is turned off, turn it on.',
+  'ping.part_of_another_device':
+    '{name} is part of another device, so it cannot be pinged on its own.',
+  'ping.zwave_unavailable': 'Z-Wave JS could not ping {name}.',
+  'ping.pings_not_allowed':
+    '{name} was not pinged: this system does not allow network pings. The Home Assistant log says how to allow them.',
+  'ping.failed': 'Pinging {name} went wrong. The Home Assistant log may say why.',
+  'failed.ping': 'Could not ping {name}.',
+
   'rows.show_more': { one: 'Show {count} more', other: 'Show {count} more' },
   'rows.show_less': 'Show less',
 

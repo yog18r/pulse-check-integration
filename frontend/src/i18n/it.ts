@@ -87,6 +87,23 @@ export const it: Catalog = {
   'hint.snoozed_indefinitely':
     '{name} resta silenziato finché non lo riattivi. Per non vederlo affatto in Pulse Check, ignoralo invece nelle impostazioni per dispositivo di Pulse Check.',
   'hint.dismiss': 'Ho capito',
+
+  'row.ping_label': 'Ping a {name}',
+  'row.pinging_label': 'Ping a {name} in corso…',
+  'row.ping_title': 'Ping: chiedi ora a questo dispositivo se è presente',
+  'ping.answered': '{name} ha risposto, quindi conta come sentito adesso.',
+  'ping.no_answer':
+    '{name} non ha risposto. Potrebbe essere spento, fuori portata o in sospensione.',
+  'ping.no_address':
+    "Impossibile fare il ping a {name}: Home Assistant non ne conosce l'indirizzo. Se il dispositivo ha un sensore dell'indirizzo IP disattivato, attivalo.",
+  'ping.part_of_another_device':
+    '{name} fa parte di un altro dispositivo, quindi non è possibile fargli il ping da solo.',
+  'ping.zwave_unavailable': 'Z-Wave JS non è riuscito a fare il ping a {name}.',
+  'ping.pings_not_allowed':
+    'Nessun ping a {name}: questo sistema non consente i ping di rete. Il registro di Home Assistant spiega come consentirli.',
+  'ping.failed':
+    'Qualcosa è andato storto nel ping a {name}. Il registro di Home Assistant potrebbe dire perché.',
+  'failed.ping': 'Impossibile fare il ping a {name}.',
   'rows.show_more': { one: 'Mostra ancora {count}', other: 'Mostra altri {count}' },
   'rows.show_less': 'Mostra meno',
   'integration.title': 'Integrazione: {platform}',

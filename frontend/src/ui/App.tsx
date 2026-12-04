@@ -25,6 +25,8 @@ import type { ResolvedConfig, TabId } from '../card/config';
 import {
   callPulseCheck,
   errorMessage,
+  pingDevice,
+  type PingOutcome,
   type PulseCheckService,
   type Snapshot,
 } from '../card/snapshot';
@@ -70,6 +72,16 @@ export const UNDO_MS = 10_000;
 
 /** How long a "could not snooze" style notice stays on screen. */
 export const FAILURE_MS = 10_000;
+
+/** How long "it answered" stays on screen. Anything else waits to be dismissed. */
+export const ANSWERED_MS = 10_000;
+
+/** What came of pinging a device. */
+interface PingResult {
+  deviceId: string;
+  name: string;
+  outcome: PingOutcome;
+}
 
 /**
  * The integration recomputes at least every five minutes. A snapshot three
@@ -317,6 +329,44 @@ export function App({ hassBox, config, onOpenDevice, onSnapshot }: AppProps) {
     );
   }, [runAction, t, lastDone]);
 
+  // Pinging. Several devices can be asked at once, and each gets its own
+  // line. One that answers stops being quiet, so its row goes; the line says
+  // why. Its line goes by itself; one that did not answer needs reading.
+  const [pinging, setPinging] = useState<ReadonlySet<string>>(new Set());
+  const [pingResults, setPingResults] = useState<readonly PingResult[]>([]);
+  const dropPingResult = useCallback((deviceId: string) => {
+    setPingResults((results) => results.filter((r) => r.deviceId !== deviceId));
+  }, []);
+  const handlePing = useCallback(
+    (device: DeviceHealth) => {
+      const { deviceId, name } = device;
+      setPinging((ids) => new Set(ids).add(deviceId));
+      dropPingResult(deviceId);
+      pingDevice(hassBox.latest, deviceId)
+        .then(
+          (outcome) => {
+            setPingResults((results) => [...results, { deviceId, name, outcome }]);
+          },
+          (err: unknown) => {
+            setFailure({ text: t.t('failed.ping', { name }), reason: errorMessage(err) });
+          },
+        )
+        .finally(() => {
+          setPinging((ids) => new Set([...ids].filter((id) => id !== deviceId)));
+        });
+    },
+    [hassBox, t, dropPingResult],
+  );
+  useEffect(() => {
+    if (!pingResults.some((r) => r.outcome === 'answered')) return;
+    const timer = setTimeout(() => {
+      setPingResults((results) => results.filter((r) => r.outcome !== 'answered'));
+    }, ANSWERED_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [pingResults]);
+
   if (status !== 'ready' || !snapshot) {
     return (
       <div className="card">
@@ -350,6 +400,8 @@ export function App({ hassBox, config, onOpenDevice, onSnapshot }: AppProps) {
     summary.critical > 0 ? 'critical' : summary.warning > 0 ? 'warning' : 'ok';
   const detail = breakdown(summary, t);
 
+  // The integration lets administrators ping and open its settings.
+  const isAdmin = hassBox.latest?.user?.is_admin === true;
   const rowProps = {
     now,
     onOpen: onOpenDevice,
@@ -488,6 +540,8 @@ export function App({ hassBox, config, onOpenDevice, onSnapshot }: AppProps) {
                     device={d}
                     severity={connectivitySeverity(d.isOffline, d.isQuiet, d.isNotProvided)}
                     mode="connectivity"
+                    onPing={isAdmin ? handlePing : undefined}
+                    pinging={pinging.has(d.deviceId)}
                     {...rowProps}
                   />
                 )}
@@ -515,7 +569,7 @@ export function App({ hassBox, config, onOpenDevice, onSnapshot }: AppProps) {
             <p className="notice" role="status">
               <span>{t.t('hint.snoozed_indefinitely', { name: ignoreHint.name })}</span>
               <span className="noticebuttons">
-                {hassBox.latest?.user?.is_admin === true && (
+                {isAdmin && (
                   <a
                     className="noticebutton"
                     href={INTEGRATION_PAGE}
@@ -540,6 +594,28 @@ export function App({ hassBox, config, onOpenDevice, onSnapshot }: AppProps) {
               </span>
             </p>
           )}
+
+          {pingResults.map(({ deviceId, name, outcome }) => (
+            <p
+              key={deviceId}
+              className="notice"
+              role="status"
+              data-kind={outcome === 'answered' ? undefined : 'warning'}
+            >
+              <span>
+                {outcome === 'answered' ? '✅' : '📶'} {t.t(`ping.${outcome}`, { name })}
+              </span>
+              <button
+                type="button"
+                className="noticebutton"
+                onClick={() => {
+                  dropPingResult(deviceId);
+                }}
+              >
+                {t.t('hint.dismiss')}
+              </button>
+            </p>
+          ))}
 
           {failure && (
             <p className="notice" role="alert" data-kind="error">

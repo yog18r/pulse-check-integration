@@ -6,6 +6,13 @@ the update.
 
 ## Unreleased
 
+### Added
+- **Ping a quiet device from the card.** Administrators get a 📶 button on
+  each quiet row of the Connectivity tab. It asks the device whether it is
+  there, as `pulse_check.ping` does, and says what came of it. One that
+  answers counts as heard from and leaves the list; for one that cannot be
+  asked, it says why.
+
 ### Changed
 - Pulse Check has a category, *Computers & network › Monitoring*, the one
   Home Assistant gives Ping and Uptime Kuma, for browsing the Marketplace.

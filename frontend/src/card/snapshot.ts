@@ -576,3 +576,35 @@ export async function callPulseCheck(
   if (!hass?.callService) return;
   await hass.callService('pulse_check', service, data);
 }
+
+/** What came of pinging a device, as `pulse_check.ping` answers (ping.py). */
+const PING_OUTCOMES = [
+  'answered',
+  'no_answer',
+  'no_address',
+  'part_of_another_device',
+  'zwave_unavailable',
+  'pings_not_allowed',
+  'failed',
+] as const;
+export type PingOutcome = (typeof PING_OUTCOMES)[number];
+
+/**
+ * Ask a device now whether it is there. For administrators: anyone else is
+ * refused, which rejects. An answer this card does not know is a failure.
+ */
+export async function pingDevice(
+  hass: HassLike | undefined,
+  deviceId: string,
+): Promise<PingOutcome> {
+  const result = await hass?.callService?.(
+    'pulse_check',
+    'ping',
+    { device_id: deviceId },
+    undefined,
+    undefined,
+    true,
+  );
+  const response = isRecord(result) && isRecord(result.response) ? result.response : undefined;
+  return PING_OUTCOMES.find((known) => known === response?.outcome) ?? 'failed';
+}

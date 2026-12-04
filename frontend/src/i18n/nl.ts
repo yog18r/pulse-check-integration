@@ -95,6 +95,22 @@ export const nl: Catalog = {
     '{name} blijft sluimeren tot je het opheft. Wil je het in Pulse Check helemaal niet meer zien, negeer het dan in de instellingen per apparaat van Pulse Check.',
   'hint.dismiss': 'Begrepen',
 
+  'row.ping_label': '{name} pingen',
+  'row.pinging_label': '{name} wordt gepingd…',
+  'row.ping_title': 'Ping: vraag dit apparaat nu of het er is',
+  'ping.answered': '{name} antwoordde en telt dus als nu gehoord.',
+  'ping.no_answer': '{name} antwoordde niet. Het is misschien uit, buiten bereik of in slaapstand.',
+  'ping.no_address':
+    '{name} kan niet gepingd worden: Home Assistant kent het adres niet. Heeft het apparaat een uitgeschakelde sensor voor het IP-adres, zet die dan aan.',
+  'ping.part_of_another_device':
+    '{name} is onderdeel van een ander apparaat en kan niet apart gepingd worden.',
+  'ping.zwave_unavailable': 'Z-Wave JS kon {name} niet pingen.',
+  'ping.pings_not_allowed':
+    '{name} is niet gepingd: dit systeem staat geen netwerkpings toe. In het logboek van Home Assistant staat hoe je ze toestaat.',
+  'ping.failed':
+    'Er ging iets mis bij het pingen van {name}. Het logboek van Home Assistant zegt misschien waarom.',
+  'failed.ping': 'Kon {name} niet pingen.',
+
   'rows.show_more': { one: 'Nog {count} tonen', other: 'Nog {count} tonen' },
   'rows.show_less': 'Minder tonen',
 

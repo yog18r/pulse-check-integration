@@ -88,6 +88,20 @@ export const zhHans: Catalog = {
     '{name} 将保持暂停提醒，直到你手动取消。如果完全不想在 Pulse Check 中看到它，请改为在 Pulse Check 的单设备设置中忽略它。',
   'hint.dismiss': '知道了',
 
+  'row.ping_label': 'Ping {name}',
+  'row.pinging_label': '正在 ping {name}…',
+  'row.ping_title': 'Ping：立即询问此设备是否在线',
+  'ping.answered': '{name} 已应答，视为刚刚有过消息。',
+  'ping.no_answer': '{name} 没有应答。它可能已关机、超出范围或处于休眠状态。',
+  'ping.no_address':
+    '无法 ping {name}：Home Assistant 不知道它的地址。如果设备有已停用的 IP 地址传感器，请启用它。',
+  'ping.part_of_another_device': '{name} 是另一台设备的一部分，无法单独 ping。',
+  'ping.zwave_unavailable': 'Z-Wave JS 无法 ping {name}。',
+  'ping.pings_not_allowed':
+    '未 ping {name}：此系统不允许网络 ping。Home Assistant 日志说明了如何允许。',
+  'ping.failed': 'ping {name} 时出错。Home Assistant 日志中可能有原因。',
+  'failed.ping': '无法 ping {name}。',
+
   'rows.show_more': { other: '再显示 {count} 个' },
   'rows.show_less': '收起',
 

@@ -99,6 +99,23 @@ export const de: Catalog = {
     '{name} bleibt stummgeschaltet, bis du es aufhebst. Wenn du es in Pulse Check gar nicht mehr sehen willst, ignoriere es stattdessen in den Geräteeinstellungen von Pulse Check.',
   'hint.dismiss': 'Verstanden',
 
+  'row.ping_label': '{name} anpingen',
+  'row.pinging_label': '{name} wird angepingt…',
+  'row.ping_title': 'Ping: dieses Gerät jetzt fragen, ob es da ist',
+  'ping.answered': '{name} hat geantwortet und gilt als jetzt gehört.',
+  'ping.no_answer':
+    '{name} hat nicht geantwortet. Es ist vielleicht aus, außer Reichweite oder schläft.',
+  'ping.no_address':
+    '{name} kann nicht angepingt werden: Home Assistant kennt die Adresse nicht. Hat das Gerät einen ausgeschalteten Sensor für die IP-Adresse, schalte ihn ein.',
+  'ping.part_of_another_device':
+    '{name} ist Teil eines anderen Geräts und kann nicht einzeln angepingt werden.',
+  'ping.zwave_unavailable': 'Z-Wave JS konnte {name} nicht anpingen.',
+  'ping.pings_not_allowed':
+    '{name} wurde nicht angepingt: Dieses System erlaubt keine Netzwerk-Pings. Im Protokoll von Home Assistant steht, wie man sie erlaubt.',
+  'ping.failed':
+    'Beim Anpingen von {name} ist etwas schiefgegangen. Vielleicht steht der Grund im Protokoll von Home Assistant.',
+  'failed.ping': '{name} konnte nicht angepingt werden.',
+
   'rows.show_more': { one: '{count} weitere anzeigen', other: '{count} weitere anzeigen' },
   'rows.show_less': 'Weniger anzeigen',
 

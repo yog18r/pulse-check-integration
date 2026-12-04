@@ -35,7 +35,7 @@ Home Assistant has all the data to spot this, but it is spread across hundreds o
 - Everything grouped by **device**, not entity, so each physical thing appears once
 - In **ten languages**: English, German, French, Spanish, Dutch, Italian, Brazilian Portuguese, Polish, Simplified Chinese and Czech
 
-It reads what Home Assistant already knows: the state machine and the registries. **It contacts a device only** when the device is about to be marked quiet, to ask once whether it is still there (which you can turn off; see [Asking before quiet](#how-detection-works)), and when you ask it yourself with `pulse_check.ping`.
+It reads what Home Assistant already knows: the state machine and the registries. **It contacts a device only** when the device is about to be marked quiet, to ask once whether it is still there (which you can turn off; see [Asking before quiet](#how-detection-works)), and when you ask it yourself, with the card's 📶 button or `pulse_check.ping`.
 
 <!-- ha-marketplace:exclude-start -->
 ## Installation
@@ -183,6 +183,7 @@ Settings saved for something that is no longer found are listed with ⚠, so the
 - **🔋 Batteries**: every battery-powered device, lowest first (or soonest to run out), with a coloured bar, a trend sparkline, "~12d left" (for a battery charged every day, "charge in ~6h · usually lowest 24%", or just "usually lowest 47%" when it never runs down to the warning level, like a home battery topped up by solar), and a note when a battery is draining much faster than it used to
 - **📡 Connectivity**: anything offline, not heard from within its threshold, or no longer provided by its integration, and services or entities with no device that have stopped working (shown as *Unavailable*). Underneath, **🔍 to look at** lists working devices with a part that has stopped, such as a Hydrawise controller whose daily watering time is unavailable. They are only listed: no alert, no notification, and they never count as needing attention
 - **🛠️ Actions** (optional tab): "Replace 2 × AA in Kitchen Mini Switch", "Charge Office Tablet", a to-buy total, and a **Done** button that records the replacement. For ten seconds afterwards an **Undo** takes a mistaken tap back
+- **Ping** 📶 a quiet device from its Connectivity row (administrators only, like the action it runs) and see what came of it: it answered, in which case it counts as heard from and leaves the list; it did not; or why it could not be asked, such as Home Assistant not knowing its address. Asking can take some ten seconds
 - **Snooze** a device for 1, 7 or 30 days, or indefinitely. Snoozes live in the integration, so every dashboard, phone and notification agrees. An indefinitely snoozed device stays on the snoozed list; after snoozing one, the card points out that ignoring it in the per-device settings leaves it out altogether (with a link to them for administrators)
 - **Group by** area, integration or device type. Tap a row to open the device in Home Assistant
 - A line under the header while **maintenance mode** holds notifications back, with its end time
@@ -366,7 +367,7 @@ Who may call them, when a person calls one (automations always may):
 | `pulse_check.maintenance_mode` | Hold every notification back for `hours` (default from the options; 0 ends it now). See [Maintenance mode](#maintenance-mode) |
 | `pulse_check.ping` | Ask a device now whether it is there, the way it is asked before it is marked quiet (see [Asking before quiet](#how-detection-works)). It responds with `answered`, `method` (`zwave_js`, `network` or `none`), `address` (the address pinged) and `outcome`: `answered`, `no_answer`, `no_address` (nothing says where it is), `part_of_another_device`, `zwave_unavailable`, `pings_not_allowed` (the system forbids network pings) or `failed` (see the log). A device that answers counts as heard from now. It works with *Ping before marking quiet* turned off, and takes a device from the device registry only |
 
-To try `pulse_check.ping`, open **Developer tools → Actions**, pick *Pulse Check: Ping a device*, choose the device and select **Perform action**; the response shows below. In an automation, `response_variable` holds it.
+The card's 📶 button runs `pulse_check.ping` for a quiet device. To run it for any device, open **Developer tools → Actions**, pick *Pulse Check: Ping a device*, choose the device and select **Perform action**; the response shows below. In an automation, `response_variable` holds it.
 
 `device_id` is the device registry id, or the entity id of an entity that has no device (`sensor.remote_battery_template` or `entity:sensor.remote_battery_template`). Everything is stored in `.storage/pulse_check.data`. It does not grow without end: each device keeps its newest 200 replacements and charges, and the history and snooze of a device or entity that has left Home Assistant are dropped once it has been gone for a week. Per-device settings stay until you clear them (they are listed with ⚠). A damaged record in the file is left out, with a warning in the log, rather than stopping Pulse Check.
 
@@ -542,7 +543,7 @@ ruff check . && ruff format --check . && mypy
 pytest
 ```
 
-The test suite (457 tests) runs in about a minute and a half. `tests/core/` tests the pure rules without Home Assistant; the other tests run the integration in a real test instance and share their setup helpers through `tests/helpers.py`. A test that hangs fails after two minutes.
+The test suite (458 tests) runs in about a minute and a half. `tests/core/` tests the pure rules without Home Assistant; the other tests run the integration in a real test instance and share their setup helpers through `tests/helpers.py`. A test that hangs fails after two minutes.
 
 `tests/fixtures/card_contract.json` pins what the integration sends the card: a device with every optional field, a summary and a history result. Python fails if it emits something different, and the card's `contract.test.ts` fails if it stops reading a field. After a deliberate change, regenerate it with `PULSE_CHECK_UPDATE_CONTRACT=1 pytest tests/test_card_contract.py` and update the card to match.
 
@@ -552,7 +553,7 @@ The test suite (457 tests) runs in about a minute and a half. `tests/core/` test
 cd frontend
 npm ci
 npm run dev      # demo page with a fake subscription, no Home Assistant needed
-npm run check    # typecheck, lint, format check, tests (178), build
+npm run check    # typecheck, lint, format check, tests (186), build
 ```
 
 With the demo running, `python frontend/docs/screenshots.py` retakes the README screenshots from it.
@@ -585,7 +586,6 @@ It leaves out anything that identifies your home or the people in it. Devices ar
 
 Planned next, roughly in order:
 
-- **Ask now from the card.** A button on a quiet device's row that runs `pulse_check.ping` and shows the answer, so you can tell a dead device from a quiet one without leaving the dashboard.
 - **Batteries to buy as a to-do list.** A to-do entity listing the batteries due for replacement, by type and count, so they show up in Home Assistant's to-do lists and can be ticked off when bought.
 - **Repairs instead of log lines.** A repair issue, with the fix, when the system does not allow network pings, and when Zigbee2MQTT's availability feature is off, which leaves an offline Zigbee device looking quiet instead of unavailable.
 - **Native-speaker review** of the machine-made translations.

@@ -116,6 +116,21 @@ export const cs: Catalog = {
     '{name} zůstane uspáno, dokud ho neprobudíte. Pokud ho v Pulse Check nechcete vidět vůbec, ignorujte ho raději v nastavení jednotlivých zařízení Pulse Check.',
   'hint.dismiss': 'Rozumím',
 
+  'row.ping_label': 'Pingnout {name}',
+  'row.pinging_label': 'Probíhá ping: {name}…',
+  'row.ping_title': 'Ping: zeptat se zařízení hned teď, zda je dostupné',
+  'ping.answered': '{name}: odpověď přišla, počítá se jako ozvané právě teď.',
+  'ping.no_answer': '{name}: žádná odpověď. Zařízení může být vypnuté, mimo dosah nebo uspané.',
+  'ping.no_address':
+    '{name}: nelze pingnout, Home Assistant nezná adresu. Má-li zařízení vypnutý senzor IP adresy, zapněte ho.',
+  'ping.part_of_another_device':
+    '{name}: je součástí jiného zařízení, samostatně ho nelze pingnout.',
+  'ping.zwave_unavailable': 'Z-Wave JS nemohl pingnout {name}.',
+  'ping.pings_not_allowed':
+    '{name}: ping neproběhl, tento systém nepovoluje síťové pingy. Protokol Home Assistantu říká, jak je povolit.',
+  'ping.failed': '{name}: při pingu se něco pokazilo. Důvod může být v protokolu Home Assistantu.',
+  'failed.ping': '{name}: ping se nezdařil.',
+
   'rows.show_more': {
     one: 'Zobrazit další {count}',
     few: 'Zobrazit další {count}',

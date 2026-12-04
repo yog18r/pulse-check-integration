@@ -648,6 +648,103 @@ describe('App, snooze menu keyboard', () => {
   });
 });
 
+describe('App, ping', () => {
+  const QUIET = 'Garage Multisensor';
+  const ping = () => screen.getByRole('button', { name: `Ping ${QUIET}` });
+  const open = async (admin = true) => {
+    const app = renderApp({ show_tabs: ['connectivity'] }, { admin });
+    await screen.findByText(/devices need attention/);
+    return app;
+  };
+  const answering = (outcome: string) => () => Promise.resolve({ response: { outcome } });
+
+  it('offers it to administrators, on quiet rows only', async () => {
+    await open();
+    expect(ping()).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ping Front Door Lock' })).not.toBeInTheDocument();
+    cleanup();
+    await open(false);
+    expect(screen.queryByRole('button', { name: /^Ping / })).not.toBeInTheDocument();
+  });
+
+  it('is not on the Batteries tab', async () => {
+    renderApp({ show_tabs: ['batteries'] }, { admin: true });
+    await screen.findByText(/devices need attention/);
+    expect(screen.queryByRole('button', { name: /^Ping / })).not.toBeInTheDocument();
+  });
+
+  it('asks once, shows it is asking, then says it did not answer until dismissed', async () => {
+    const { callService } = await open();
+    let answer: (result: unknown) => void = () => undefined;
+    nextServiceCall(callService, () => new Promise((resolve) => (answer = resolve)));
+    ping().focus();
+    await user().keyboard('{Enter}');
+    const asking = screen.getByRole('button', { name: `Pinging ${QUIET}…` });
+    expect(asking).toHaveAttribute('aria-disabled', 'true');
+    expect(asking).toHaveFocus();
+    await user().click(asking);
+    expect(callService).toHaveBeenCalledOnce();
+    expect(callService).toHaveBeenCalledWith(
+      'pulse_check',
+      'ping',
+      { device_id: deviceEntry(QUIET).deviceId },
+      undefined,
+      undefined,
+      true,
+    );
+
+    await act(async () => {
+      answer({ response: { outcome: 'no_answer', answered: false } });
+      await Promise.resolve();
+    });
+    expect(await screen.findByText(/Garage Multisensor did not answer/)).toBeInTheDocument();
+    expect(ping()).toHaveAttribute('aria-disabled', 'false');
+    await user().click(screen.getByRole('button', { name: 'Got it' }));
+    expect(screen.queryByText(/did not answer/)).not.toBeInTheDocument();
+  });
+
+  it('says it answered, and keeps saying so when its row goes', async () => {
+    const { callService, emit } = await open();
+    nextServiceCall(callService, answering('answered'));
+    await user().click(ping());
+    expect(await screen.findByText(/Garage Multisensor answered/)).toBeInTheDocument();
+    const heard = { ...deviceEntry(QUIET), isQuiet: false, severity: 'ok' };
+    const devices = (SNAPSHOT_PAYLOAD.devices as Record<string, unknown>[]).map((d) =>
+      d.deviceId === deviceEntry(QUIET).deviceId ? heard : d,
+    );
+    emit({ ...SNAPSHOT_PAYLOAD, devices });
+    await screen.findByText('⚠️ 6 devices need attention');
+    expect(screen.queryByRole('button', { name: `Ping ${QUIET}` })).not.toBeInTheDocument();
+    expect(screen.getByText(/Garage Multisensor answered/)).toBeInTheDocument();
+  });
+
+  it('gives each device its own line', async () => {
+    const { callService } = await open();
+    nextServiceCall(callService, answering('no_answer'));
+    await user().click(ping());
+    nextServiceCall(callService, answering('no_address'));
+    await user().click(screen.getByRole('button', { name: 'Ping Bedroom Temp & Humidity' }));
+    expect(await screen.findByText(/Bedroom Temp & Humidity cannot be pinged/)).toBeVisible();
+    expect(screen.getByText(/Garage Multisensor did not answer/)).toBeVisible();
+
+    // Asked again, its old line is replaced.
+    nextServiceCall(callService, answering('zwave_unavailable'));
+    await user().click(ping());
+    expect(await screen.findByText(/Z-Wave JS could not ping Garage/)).toBeVisible();
+    expect(screen.queryByText(/Garage Multisensor did not answer/)).not.toBeInTheDocument();
+  });
+
+  it('says so when the ping is refused, and can be pressed again', async () => {
+    const { callService } = await open();
+    nextServiceCall(callService, refuse({ code: 'unauthorized', message: 'Unauthorized' }));
+    await user().click(ping());
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not ping Garage Multisensor. Unauthorized',
+    );
+    expect(ping()).toHaveAttribute('aria-disabled', 'false');
+  });
+});
+
 /** Script the fake's next service call (typed like Home Assistant's `callService`). */
 function nextServiceCall(callService: FakeHass['callService'], answer: () => Promise<unknown>) {
   (callService as Mock<NonNullable<HassLike['callService']>>).mockImplementationOnce(answer);

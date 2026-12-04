@@ -285,10 +285,26 @@ function mount(scenario: Scenario) {
   host.replaceChildren();
   const { connection, mutate } = fakeConnection(scenario);
 
+  /** Fake ping: after a moment a Z-Wave device stays silent, any other answers. */
+  const fakePing = async (id: string) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    let outcome = 'no_answer';
+    mutate((s) => {
+      const device = (s.devices as Record<string, unknown>[]).find((d) => d.deviceId === id);
+      if (!device || device.integration === 'zwave_js') return;
+      outcome = 'answered';
+      device.isQuiet = false;
+      device.severity = 'ok';
+      device.lastHeard = new Date().toISOString();
+    });
+    return { response: { answered: outcome === 'answered', outcome } };
+  };
+
   /** Fake services: apply the change to the snapshot and re-send it. */
   const callService = (domain: string, service: string, data?: Record<string, unknown>) => {
     toast(`${domain}.${service} ${JSON.stringify(data ?? {})}`);
     const id = typeof data?.device_id === 'string' ? data.device_id : '';
+    if (service === 'ping') return fakePing(id);
     mutate((s) => {
       const devices = s.devices as Record<string, unknown>[];
       const device = devices.find((d) => d.deviceId === id);

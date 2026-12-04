@@ -93,6 +93,21 @@ export const ptBR: Catalog = {
     '{name} fica silenciado até você reativá-lo. Para não vê-lo mais no Pulse Check, ignore-o nas configurações por dispositivo do Pulse Check.',
   'hint.dismiss': 'Entendi',
 
+  'row.ping_label': 'Pingar {name}',
+  'row.pinging_label': 'Pingando {name}…',
+  'row.ping_title': 'Ping: perguntar agora a este dispositivo se ele está lá',
+  'ping.answered': '{name} respondeu, então conta como ouvido agora.',
+  'ping.no_answer': '{name} não respondeu. Pode estar desligado, fora de alcance ou dormindo.',
+  'ping.no_address':
+    '{name} não pode ser pingado: o Home Assistant não conhece o endereço. Se o dispositivo tiver um sensor de endereço IP desativado, ative-o.',
+  'ping.part_of_another_device':
+    '{name} faz parte de outro dispositivo, então não pode ser pingado sozinho.',
+  'ping.zwave_unavailable': 'O Z-Wave JS não conseguiu pingar {name}.',
+  'ping.pings_not_allowed':
+    '{name} não foi pingado: este sistema não permite pings de rede. O log do Home Assistant diz como permiti-los.',
+  'ping.failed': 'Algo deu errado ao pingar {name}. O log do Home Assistant pode dizer por quê.',
+  'failed.ping': 'Não foi possível pingar {name}.',
+
   'rows.show_more': { one: 'Mostrar mais {count}', other: 'Mostrar mais {count}' },
   'rows.show_less': 'Mostrar menos',
 
