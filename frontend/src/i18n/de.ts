@@ -111,7 +111,7 @@ export const de: Catalog = {
     '{name} ist Teil eines anderen Geräts und kann nicht einzeln angepingt werden.',
   'ping.zwave_unavailable': 'Z-Wave JS konnte {name} nicht anpingen.',
   'ping.pings_not_allowed':
-    '{name} wurde nicht angepingt: Dieses System erlaubt keine Netzwerk-Pings. Im Protokoll von Home Assistant steht, wie man sie erlaubt.',
+    '{name} wurde nicht angepingt: Dieses System erlaubt keine Netzwerk-Pings. Unter Einstellungen → Reparaturen steht, wie man sie erlaubt.',
   'ping.failed':
     'Beim Anpingen von {name} ist etwas schiefgegangen. Vielleicht steht der Grund im Protokoll von Home Assistant.',
   'failed.ping': '{name} konnte nicht angepingt werden.',

@@ -420,6 +420,10 @@
     "notify_failed": {
       "title": "Pulse Check cannot send to {target}",
       "description": "Sending a notification to `{target}` failed: {error}\n\nPulse Check tries each undelivered message again a few times. Check that the target works, for example by calling the notify action yourself. This goes away by itself once a message reaches it."
+    },
+    "pings_not_allowed": {
+      "title": "Pulse Check cannot ping devices",
+      "description": "Before a device is marked quiet, Pulse Check asks it whether it is still there. This system does not let Home Assistant send network pings, so only Z-Wave nodes can be asked; every other device is marked quiet without being asked.\n\nTo allow them:\n- **Home Assistant OS and Supervised** allow them already. If you see this there, please report it.\n- **Home Assistant in a container**: give the container the `NET_RAW` capability, or allow unprivileged pings with the sysctl `net.ipv4.ping_group_range` set to `0 2147483647`.\n- **Home Assistant Core** on Linux: set the same sysctl on the machine.\n\nOr turn off **Ping before marking quiet** under Settings → Devices & services → Pulse Check → Configure → Thresholds.\n\nThis goes away by itself once a ping gets through."
     }
   }
 }

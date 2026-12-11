@@ -4,6 +4,16 @@ What changed in each release of Pulse Check. The section for a version is
 also its release notes on GitHub, which is what HACS shows when it offers
 the update.
 
+## Unreleased
+
+### Added
+- **A repair when the system does not allow network pings.** Pulse Check
+  pings a device before marking it quiet. Where Home Assistant may not send
+  pings (often in a container), it used to say so once in the log, easy to
+  miss; now Settings → Repairs says so and how to allow them. It goes away
+  by itself once a ping gets through, or when *Ping before marking quiet*
+  is turned off. The card's ping button points there too.
+
 ## 0.2.24 - 2026-12-04
 
 ### Added

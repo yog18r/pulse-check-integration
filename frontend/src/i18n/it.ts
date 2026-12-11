@@ -100,7 +100,7 @@ export const it: Catalog = {
     '{name} fa parte di un altro dispositivo, quindi non è possibile fargli il ping da solo.',
   'ping.zwave_unavailable': 'Z-Wave JS non è riuscito a fare il ping a {name}.',
   'ping.pings_not_allowed':
-    'Nessun ping a {name}: questo sistema non consente i ping di rete. Il registro di Home Assistant spiega come consentirli.',
+    'Nessun ping a {name}: questo sistema non consente i ping di rete. Impostazioni → Riparazioni spiega come consentirli.',
   'ping.failed':
     'Qualcosa è andato storto nel ping a {name}. Il registro di Home Assistant potrebbe dire perché.',
   'failed.ping': 'Impossibile fare il ping a {name}.',

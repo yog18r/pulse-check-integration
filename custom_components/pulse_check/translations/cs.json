@@ -420,6 +420,10 @@
     "notify_failed": {
       "title": "Pulse Check nemůže odesílat na {target}",
       "description": "Odeslání oznámení na `{target}` selhalo: {error}\n\nPulse Check zkouší každou nedoručenou zprávu ještě několikrát. Ověřte, že cíl funguje, například tím, že akci notify zavoláte sami. Zmizí samo, jakmile nějaká zpráva dorazí."
+    },
+    "pings_not_allowed": {
+      "title": "Pulse Check nemůže pingat zařízení",
+      "description": "Než Pulse Check označí zařízení jako tiché, zeptá se ho, zda je stále dostupné. Tento systém nedovoluje Home Assistantu posílat síťové pingy, takže se lze ptát jen uzlů Z-Wave; všechna ostatní zařízení se označí jako tichá bez dotazu.\n\nJak je povolit:\n- **Home Assistant OS a Supervised** je povolují už teď. Pokud tuto zprávu vidíte tam, nahlaste to prosím.\n- **Home Assistant v kontejneru**: dejte kontejneru oprávnění `NET_RAW`, nebo povolte pingy bez oprávnění roota pomocí sysctl `net.ipv4.ping_group_range` nastaveného na `0 2147483647`.\n- **Home Assistant Core** na Linuxu: nastavte stejný sysctl na počítači.\n\nNebo vypněte **Před označením jako tiché zařízení otestovat** v Nastavení → Zařízení a služby → Pulse Check → Konfigurovat → Prahy.\n\nTato zpráva zmizí sama, jakmile nějaký ping projde."
     }
   }
 }

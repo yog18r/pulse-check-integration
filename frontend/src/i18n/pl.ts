@@ -140,7 +140,7 @@ export const pl: Catalog = {
     '{name}: to część innego urządzenia, więc nie można pingować jej osobno.',
   'ping.zwave_unavailable': 'Z-Wave JS nie mógł pingować: {name}.',
   'ping.pings_not_allowed':
-    '{name}: nie pingowano, bo ten system nie pozwala na pingi sieciowe. Dziennik Home Assistant mówi, jak na nie zezwolić.',
+    '{name}: nie pingowano, bo ten system nie pozwala na pingi sieciowe. Ustawienia → Naprawy mówią, jak na nie zezwolić.',
   'ping.failed':
     '{name}: coś poszło nie tak podczas pingowania. Dziennik Home Assistant może podać przyczynę.',
   'failed.ping': 'Nie udało się pingować: {name}.',

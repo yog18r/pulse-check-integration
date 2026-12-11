@@ -420,6 +420,10 @@
     "notify_failed": {
       "title": "O Pulse Check não consegue enviar para {target}",
       "description": "O envio de uma notificação para `{target}` falhou: {error}\n\nO Pulse Check tenta de novo algumas vezes cada mensagem não entregue. Verifique se o destino funciona, por exemplo chamando você mesmo a ação notify. Isto some sozinho assim que uma mensagem chegar."
+    },
+    "pings_not_allowed": {
+      "title": "O Pulse Check não consegue pingar dispositivos",
+      "description": "Antes de marcar um dispositivo como inativo, o Pulse Check pergunta se ele ainda está lá. Este sistema não permite que o Home Assistant envie pings de rede, então só os nós Z-Wave podem ser perguntados; todos os outros dispositivos são marcados como inativos sem pergunta.\n\nPara permiti-los:\n- **Home Assistant OS e Supervised** já os permitem. Se você vir este aviso lá, relate o problema.\n- **Home Assistant em um contêiner**: dê ao contêiner a capability `NET_RAW`, ou permita pings sem privilégios com o sysctl `net.ipv4.ping_group_range` em `0 2147483647`.\n- **Home Assistant Core** no Linux: defina o mesmo sysctl na máquina.\n\nOu desative **Fazer ping antes de marcar como inativo** em Configurações → Dispositivos e serviços → Pulse Check → Configurar → Limites.\n\nEste aviso some sozinho assim que um ping passar."
     }
   }
 }

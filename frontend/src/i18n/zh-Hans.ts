@@ -97,8 +97,7 @@ export const zhHans: Catalog = {
     '无法 ping {name}：Home Assistant 不知道它的地址。如果设备有已停用的 IP 地址传感器，请启用它。',
   'ping.part_of_another_device': '{name} 是另一台设备的一部分，无法单独 ping。',
   'ping.zwave_unavailable': 'Z-Wave JS 无法 ping {name}。',
-  'ping.pings_not_allowed':
-    '未 ping {name}：此系统不允许网络 ping。Home Assistant 日志说明了如何允许。',
+  'ping.pings_not_allowed': '未 ping {name}：此系统不允许网络 ping。设置 → 修复 中说明了如何允许。',
   'ping.failed': 'ping {name} 时出错。Home Assistant 日志中可能有原因。',
   'failed.ping': '无法 ping {name}。',
 

@@ -104,7 +104,7 @@ export const ptBR: Catalog = {
     '{name} faz parte de outro dispositivo, então não pode ser pingado sozinho.',
   'ping.zwave_unavailable': 'O Z-Wave JS não conseguiu pingar {name}.',
   'ping.pings_not_allowed':
-    '{name} não foi pingado: este sistema não permite pings de rede. O log do Home Assistant diz como permiti-los.',
+    '{name} não foi pingado: este sistema não permite pings de rede. Configurações → Reparos diz como permiti-los.',
   'ping.failed': 'Algo deu errado ao pingar {name}. O log do Home Assistant pode dizer por quê.',
   'failed.ping': 'Não foi possível pingar {name}.',
 

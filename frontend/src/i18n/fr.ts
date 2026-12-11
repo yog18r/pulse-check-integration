@@ -99,7 +99,7 @@ export const fr: Catalog = {
     "{name} fait partie d'un autre appareil et ne peut pas être pingué seul.",
   'ping.zwave_unavailable': "Z-Wave JS n'a pas pu pinguer {name}.",
   'ping.pings_not_allowed':
-    "{name} n'a pas été pingué : ce système n'autorise pas les pings réseau. Le journal de Home Assistant indique comment les autoriser.",
+    "{name} n'a pas été pingué : ce système n'autorise pas les pings réseau. Paramètres → Réparations indique comment les autoriser.",
   'ping.failed':
     "Le ping de {name} s'est mal passé. Le journal de Home Assistant en donne peut-être la raison.",
   'failed.ping': 'Impossible de pinguer {name}.',

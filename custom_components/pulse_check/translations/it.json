@@ -420,6 +420,10 @@
     "notify_failed": {
       "title": "Pulse Check non riesce a inviare a {target}",
       "description": "L'invio di una notifica a `{target}` non è riuscito: {error}\n\nPulse Check riprova alcune volte ogni messaggio non recapitato. Verifica che la destinazione funzioni, ad esempio chiamando tu stesso l'azione notify. Scompare da solo appena un messaggio arriva."
+    },
+    "pings_not_allowed": {
+      "title": "Pulse Check non riesce a fare il ping ai dispositivi",
+      "description": "Prima di segnare un dispositivo come silenzioso, Pulse Check gli chiede se è ancora presente. Questo sistema non consente a Home Assistant di inviare ping di rete, quindi si possono interrogare solo i nodi Z-Wave; tutti gli altri dispositivi vengono segnati come silenziosi senza chiedere.\n\nPer consentirli:\n- **Home Assistant OS e Supervised** li consentono già. Se vedi questo avviso lì, segnalalo.\n- **Home Assistant in un container**: dai al container la capability `NET_RAW`, oppure consenti i ping senza privilegi con il sysctl `net.ipv4.ping_group_range` impostato a `0 2147483647`.\n- **Home Assistant Core** su Linux: imposta lo stesso sysctl sulla macchina.\n\nOppure disattiva **Fare ping prima di segnare come silenzioso** in Impostazioni → Dispositivi e servizi → Pulse Check → Configura → Soglie.\n\nQuesto avviso scompare da solo appena un ping va a buon fine."
     }
   }
 }

@@ -420,6 +420,10 @@
     "notify_failed": {
       "title": "Pulse Check nie może wysłać do {target}",
       "description": "Wysłanie powiadomienia do `{target}` nie powiodło się: {error}\n\nPulse Check ponawia kilka razy każdą niedostarczoną wiadomość. Sprawdź, czy cel działa, na przykład wywołując samodzielnie akcję notify. Zniknie samo, gdy wiadomość dotrze."
+    },
+    "pings_not_allowed": {
+      "title": "Pulse Check nie może pingować urządzeń",
+      "description": "Zanim urządzenie zostanie oznaczone jako milczące, Pulse Check pyta, czy nadal jest dostępne. Ten system nie pozwala Home Assistant wysyłać pingów sieciowych, więc można pytać tylko węzły Z-Wave; wszystkie inne urządzenia są oznaczane jako milczące bez pytania.\n\nJak na nie zezwolić:\n- **Home Assistant OS i Supervised** już na nie zezwalają. Jeśli widzisz ten komunikat tam, zgłoś to.\n- **Home Assistant w kontenerze**: nadaj kontenerowi uprawnienie `NET_RAW` albo zezwól na pingi bez uprawnień roota przez sysctl `net.ipv4.ping_group_range` ustawiony na `0 2147483647`.\n- **Home Assistant Core** na Linuksie: ustaw ten sam sysctl na komputerze.\n\nAlbo wyłącz **Pinguj przed oznaczeniem jako milczące** w Ustawienia → Urządzenia i usługi → Pulse Check → Konfiguruj → Progi.\n\nTen komunikat zniknie sam, gdy jakiś ping dotrze."
     }
   }
 }

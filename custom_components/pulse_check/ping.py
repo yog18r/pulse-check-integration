@@ -11,7 +11,9 @@ quiet Pulse Check asks it directly, where there is a way to:
   integration connects to when the device is that entry's only one.
 
 A device that answers counts as heard from, and its quiet timer starts
-again. One that does not answer, or cannot be asked, is quiet. Nothing is
+again. One that does not answer, or cannot be asked, is quiet. A system
+that does not allow network pings gets a repair issue saying how to allow
+them; it goes once a network ping gets through. Nothing is
 looked up by name: an address must be a private IP address, so a cloud
 service's server is never taken for the device.
 
@@ -31,8 +33,14 @@ from typing import TYPE_CHECKING, Literal, Protocol, cast
 from urllib.parse import urlsplit
 
 from homeassistant.const import CONF_HOST, CONF_IP_ADDRESS
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import (
+    device_registry as dr,
+    entity_registry as er,
+    issue_registry as ir,
+)
 from icmplib import ICMPLibError, SocketPermissionError, async_ping
+
+from .const import DOMAIN
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -52,6 +60,10 @@ _OTHER_HOST = re.compile(r"gateway|dns|router|server|wan|external|public")
 _ZWAVE = "zwave_js"
 # Whether the system's refusal to ping has been logged yet.
 _warned_no_icmp = False
+# The repair issue raised while network pings are not allowed.
+PINGS_NOT_ALLOWED_ISSUE = "pings_not_allowed"
+# Where the README explains asking before quiet.
+_PING_DOCS = "https://github.com/yog18r/pulse-check-integration#how-detection-works"
 
 # How a device was asked.
 PingMethod = Literal["zwave_js", "network", "none"]
@@ -130,6 +142,7 @@ async def async_ask_device(hass: HomeAssistant, device_id: str) -> PingResult:
                 outcome = await _ping_zwave(hass, device_id)
             else:
                 outcome = _network_outcome(await _ping_address(address))
+                _follow_permission(hass, outcome)
     except TimeoutError:
         _LOGGER.debug("%s did not answer within %s s", device.name, PING_TIMEOUT)
         outcome = "no_answer"
@@ -140,6 +153,27 @@ async def async_ask_device(hass: HomeAssistant, device_id: str) -> PingResult:
         _LOGGER.warning("Pinging %s failed unexpectedly", device.name, exc_info=True)
         outcome = "failed"
     return PingResult(outcome, method, address)
+
+
+def _follow_permission(hass: HomeAssistant, outcome: PingOutcome) -> None:
+    """Raise the repair when the system forbids pings; clear it once one gets through."""
+    if outcome == "pings_not_allowed":
+        ir.async_create_issue(
+            hass,
+            DOMAIN,
+            PINGS_NOT_ALLOWED_ISSUE,
+            is_fixable=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key=PINGS_NOT_ALLOWED_ISSUE,
+            learn_more_url=_PING_DOCS,
+        )
+    else:
+        clear_pings_not_allowed(hass)
+
+
+def clear_pings_not_allowed(hass: HomeAssistant) -> None:
+    """Take the repair away: a ping got through, or pinging is turned off."""
+    ir.async_delete_issue(hass, DOMAIN, PINGS_NOT_ALLOWED_ISSUE)
 
 
 def _network_outcome(answered: bool | None) -> PingOutcome:
@@ -321,12 +355,13 @@ async def _ping_address(address: str) -> bool | None:
         except ICMPLibError, OSError:
             return False
         return bool(host.is_alive)
+    # Said once per run, at info: the repair issue raised for it is what
+    # asks for attention (see `_follow_permission`).
     global _warned_no_icmp  # noqa: PLW0603 (once per run)
     if not _warned_no_icmp:
         _warned_no_icmp = True
-        _LOGGER.warning(
+        _LOGGER.info(
             "This system does not allow network pings, so devices are not asked before they "
-            "are marked quiet (only Z-Wave nodes are). Allow unprivileged ICMP "
-            "(net.ipv4.ping_group_range) or turn off Ping before marking quiet"
+            "are marked quiet (only Z-Wave nodes are). Settings > Repairs says how to allow them"
         )
     return None

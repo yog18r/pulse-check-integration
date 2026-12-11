@@ -34,11 +34,19 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.loader import async_get_integration
 
 from .card import async_remove_card_resource, async_serve_card, async_setup_card
-from .const import DATA_COORDINATOR, DATA_VERSION, DOMAIN, SIGNAL_SNAPSHOT
+from .const import (
+    CONF_PING_QUIET,
+    DATA_COORDINATOR,
+    DATA_VERSION,
+    DEFAULT_PING_QUIET,
+    DOMAIN,
+    SIGNAL_SNAPSHOT,
+)
 from .coordinator import DATA_ASKED, PulseCheckCoordinator
 from .history import DATA_INSIGHTS, DATA_POINTS
 from .messages import async_load_messages
 from .notify import DATA_RUNTIME, Notifier
+from .ping import clear_pings_not_allowed
 from .services import async_setup_services
 from .storage import DATA_STORE, PulseCheckStore
 from .websocket import async_setup_websocket
@@ -84,6 +92,9 @@ def _remove_maintenance_binary_sensor(hass: HomeAssistant, entry: PulseCheckConf
 
 async def async_setup_entry(hass: HomeAssistant, entry: PulseCheckConfigEntry) -> bool:
     """Set up Pulse Check from a config entry."""
+    # Pinging turned off: a repair saying how to allow pings no longer applies.
+    if not entry.options.get(CONF_PING_QUIET, DEFAULT_PING_QUIET):
+        clear_pings_not_allowed(hass)
     coordinator = PulseCheckCoordinator(hass, entry)
     await coordinator.store.async_load()
     coordinator.rebuild_config()

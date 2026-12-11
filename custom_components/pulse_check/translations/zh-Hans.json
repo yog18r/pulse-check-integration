@@ -420,6 +420,10 @@
     "notify_failed": {
       "title": "Pulse Check 无法发送到 {target}",
       "description": "向 `{target}` 发送通知失败：{error}\n\nPulse Check 会对每条未送达的消息重试几次。请检查该目标是否正常，例如自己调用一次通知操作。一旦有消息送达，此提示会自动消失。"
+    },
+    "pings_not_allowed": {
+      "title": "Pulse Check 无法 ping 设备",
+      "description": "在将设备标记为久未上报之前，Pulse Check 会询问它是否仍然在线。此系统不允许 Home Assistant 发送网络 ping，因此只能询问 Z-Wave 节点；其他设备都会在未经询问的情况下被标记为久未上报。\n\n允许方法：\n- **Home Assistant OS 和 Supervised** 已经允许。如果你在那里看到此消息，请报告。\n- **容器中的 Home Assistant**：为容器授予 `NET_RAW` 能力，或将 sysctl `net.ipv4.ping_group_range` 设为 `0 2147483647` 以允许非特权 ping。\n- **Linux 上的 Home Assistant Core**：在本机上设置同样的 sysctl。\n\n或者在 设置 → 设备与服务 → Pulse Check → 配置 → 阈值 中关闭 **标记为久未上报前先 ping**。\n\n一旦有 ping 成功，此消息会自动消失。"
     }
   }
 }

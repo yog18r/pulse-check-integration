@@ -115,7 +115,7 @@ export const en = {
     '{name} is part of another device, so it cannot be pinged on its own.',
   'ping.zwave_unavailable': 'Z-Wave JS could not ping {name}.',
   'ping.pings_not_allowed':
-    '{name} was not pinged: this system does not allow network pings. The Home Assistant log says how to allow them.',
+    '{name} was not pinged: this system does not allow network pings. Settings → Repairs says how to allow them.',
   'ping.failed': 'Pinging {name} went wrong. The Home Assistant log may say why.',
   'failed.ping': 'Could not ping {name}.',
 

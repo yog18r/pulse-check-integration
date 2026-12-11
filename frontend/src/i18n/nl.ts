@@ -106,7 +106,7 @@ export const nl: Catalog = {
     '{name} is onderdeel van een ander apparaat en kan niet apart gepingd worden.',
   'ping.zwave_unavailable': 'Z-Wave JS kon {name} niet pingen.',
   'ping.pings_not_allowed':
-    '{name} is niet gepingd: dit systeem staat geen netwerkpings toe. In het logboek van Home Assistant staat hoe je ze toestaat.',
+    '{name} is niet gepingd: dit systeem staat geen netwerkpings toe. Onder Instellingen → Reparaties staat hoe je ze toestaat.',
   'ping.failed':
     'Er ging iets mis bij het pingen van {name}. Het logboek van Home Assistant zegt misschien waarom.',
   'failed.ping': 'Kon {name} niet pingen.',

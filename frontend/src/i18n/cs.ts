@@ -127,7 +127,7 @@ export const cs: Catalog = {
     '{name}: je součástí jiného zařízení, samostatně ho nelze pingnout.',
   'ping.zwave_unavailable': 'Z-Wave JS nemohl pingnout {name}.',
   'ping.pings_not_allowed':
-    '{name}: ping neproběhl, tento systém nepovoluje síťové pingy. Protokol Home Assistantu říká, jak je povolit.',
+    '{name}: ping neproběhl, tento systém nepovoluje síťové pingy. Nastavení → Opravy říká, jak je povolit.',
   'ping.failed': '{name}: při pingu se něco pokazilo. Důvod může být v protokolu Home Assistantu.',
   'failed.ping': '{name}: ping se nezdařil.',
 

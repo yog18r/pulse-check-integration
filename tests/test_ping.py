@@ -10,7 +10,11 @@ import pytest
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import (
+    device_registry as dr,
+    entity_registry as er,
+    issue_registry as ir,
+)
 from icmplib import SocketPermissionError
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -354,6 +358,63 @@ async def test_a_system_that_forbids_pings_says_so_once(
         assert not await ping._ping_address("192.168.1.50")
         assert not await ping._ping_address("192.168.1.51")
     assert caplog.text.count("does not allow network pings") == 1
+
+
+def _issue(hass: HomeAssistant) -> ir.IssueEntry | None:
+    return ir.async_get(hass).async_get_issue(DOMAIN, ping.PINGS_NOT_ALLOWED_ISSUE)
+
+
+async def test_a_blocked_ping_raises_a_repair_that_a_working_one_clears(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(ping, "_warned_no_icmp", True)
+    device = _device(hass, _owner(hass), "sensor", url="http://192.168.1.50")
+    with patch(
+        "custom_components.pulse_check.ping.async_ping",
+        AsyncMock(side_effect=SocketPermissionError(False)),
+    ):
+        assert (await ping.async_ask_device(hass, device.id)).outcome == "pings_not_allowed"
+    issue = _issue(hass)
+    assert issue is not None
+    assert issue.translation_key == "pings_not_allowed"
+    assert issue.severity is ir.IssueSeverity.WARNING
+    assert not issue.is_fixable
+
+    # A device that cannot be asked at all says nothing about permission.
+    robot = _device(hass, _owner(hass, "ecovacs"), "robot", url="https://www.ecovacs.com")
+    assert (await ping.async_ask_device(hass, robot.id)).outcome == "no_address"
+    assert _issue(hass) is not None
+
+    # Silence is still a ping that went out: allowed now.
+    with patch(PING_ADDRESS, AsyncMock(return_value=False)):
+        assert (await ping.async_ask_device(hass, device.id)).outcome == "no_answer"
+    assert _issue(hass) is None
+
+
+async def test_turning_pinging_off_takes_the_repair_away(
+    hass: HomeAssistant, config_entry: MockConfigEntry
+) -> None:
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        ping.PINGS_NOT_ALLOWED_ISSUE,
+        is_fixable=False,
+        severity=ir.IssueSeverity.WARNING,
+        translation_key=ping.PINGS_NOT_ALLOWED_ISSUE,
+    )
+    await _set_up(hass, config_entry, **{CONF_PING_QUIET: False})
+    assert _issue(hass) is None
+
+
+async def test_the_repair_has_its_text_in_every_language() -> None:
+    import json  # noqa: PLC0415
+    from pathlib import Path  # noqa: PLC0415
+
+    folder = Path(ping.__file__).parent / "translations"
+    for path in folder.glob("*.json"):
+        issue = json.loads(path.read_text(encoding="utf-8"))["issues"]["pings_not_allowed"]
+        assert issue["title"], path.name
+        assert "NET_RAW" in issue["description"], path.name
 
 
 async def test_a_reload_does_not_ask_again(

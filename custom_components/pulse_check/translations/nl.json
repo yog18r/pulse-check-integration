@@ -420,6 +420,10 @@
     "notify_failed": {
       "title": "Pulse Check kan niet naar {target} sturen",
       "description": "Het versturen van een melding naar `{target}` is mislukt: {error}\n\nPulse Check probeert elk niet-afgeleverd bericht nog een paar keer. Controleer of het doel werkt, bijvoorbeeld door zelf de notify-actie aan te roepen. Dit verdwijnt vanzelf zodra er een bericht aankomt."
+    },
+    "pings_not_allowed": {
+      "title": "Pulse Check kan geen apparaten pingen",
+      "description": "Voordat een apparaat als stil wordt gemarkeerd, vraagt Pulse Check of het er nog is. Dit systeem laat Home Assistant geen netwerkpings versturen, dus alleen Z-Wave-nodes kunnen gevraagd worden; alle andere apparaten worden zonder vraag als stil gemarkeerd.\n\nZo sta je ze toe:\n- **Home Assistant OS en Supervised** staan ze al toe. Zie je deze melding daar, meld het dan.\n- **Home Assistant in een container**: geef de container de capability `NET_RAW`, of sta pings zonder rootrechten toe met de sysctl `net.ipv4.ping_group_range` op `0 2147483647`.\n- **Home Assistant Core** op Linux: stel dezelfde sysctl in op de machine.\n\nOf zet **Pingen voordat een apparaat stil heet** uit onder Instellingen → Apparaten & diensten → Pulse Check → Configureren → Drempels.\n\nDeze melding verdwijnt vanzelf zodra een ping doorkomt."
     }
   }
 }

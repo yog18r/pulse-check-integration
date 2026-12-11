@@ -435,7 +435,7 @@ The integration applies these rules; the card only shows the result. They are ch
 - a Z-Wave node gets Z-Wave JS's own ping. A sleeping node answers only when it wakes, which is not waited for: it is quiet until then;
 - any other device whose address on the local network is known gets a network (ICMP) ping. The address comes from the device's configuration link (`http://192.168.1.50`), then the address its integration connects to when the device is that integration entry's only one, then an entity of its own reporting it: an `ip_address` attribute, or an entity named as an address (`sensor.plant_ip_address`) but not as another host's (a gateway, DNS or WAN address, which would have the router answer for it). It must be a private IP address, and not a self-assigned (169.254.x.x, fe80::) or broadcast one, so a cloud service's server is never taken for the device, and nothing is looked up by name.
 
-A device that answers counts as heard from, and its timer starts again, so with the default 24 hours a device is asked at most once a day. One that does not answer, or cannot be asked (most cloud devices), is quiet, and is not asked again until it has been heard from or Home Assistant restarts; saving the options does not ask again. Nothing is asked while Home Assistant starts, and at most ten devices are asked at once. If the system does not allow network pings, a warning in the log says so once. An answer shows the device is there, not that its integration is receiving from it, and a dead device whose address has gone to another host gets that host's answer.
+A device that answers counts as heard from, and its timer starts again, so with the default 24 hours a device is asked at most once a day. One that does not answer, or cannot be asked (most cloud devices), is quiet, and is not asked again until it has been heard from or Home Assistant restarts; saving the options does not ask again. Nothing is asked while Home Assistant starts, and at most ten devices are asked at once. If the system does not allow network pings, a repair under **Settings → Repairs** says so and how to allow them (a container needs the `NET_RAW` capability, or the `net.ipv4.ping_group_range` sysctl); it goes away by itself once a ping gets through, or when *Ping before marking quiet* is turned off. An answer shows the device is there, not that its integration is receiving from it, and a dead device whose address has gone to another host gets that host's answer.
 
 Zigbee devices cannot be asked this way, and do not need to be: their integrations can tell for themselves. ZHA marks a device unavailable when it has not been heard from for a while (6 hours for battery devices by default), and Pulse Check shows it as offline. For Zigbee2MQTT, turn on availability in its configuration:
 
@@ -543,7 +543,7 @@ ruff check . && ruff format --check . && mypy
 pytest
 ```
 
-The test suite (458 tests) runs in about a minute and a half. `tests/core/` tests the pure rules without Home Assistant; the other tests run the integration in a real test instance and share their setup helpers through `tests/helpers.py`. A test that hangs fails after two minutes.
+The test suite (461 tests) runs in about a minute and a half. `tests/core/` tests the pure rules without Home Assistant; the other tests run the integration in a real test instance and share their setup helpers through `tests/helpers.py`. A test that hangs fails after two minutes.
 
 `tests/fixtures/card_contract.json` pins what the integration sends the card: a device with every optional field, a summary and a history result. Python fails if it emits something different, and the card's `contract.test.ts` fails if it stops reading a field. After a deliberate change, regenerate it with `PULSE_CHECK_UPDATE_CONTRACT=1 pytest tests/test_card_contract.py` and update the card to match.
 
@@ -587,7 +587,7 @@ It leaves out anything that identifies your home or the people in it. Devices ar
 Planned next, roughly in order:
 
 - **Batteries to buy as a to-do list.** A to-do entity listing the batteries due for replacement, by type and count, so they show up in Home Assistant's to-do lists and can be ticked off when bought.
-- **Repairs instead of log lines.** A repair issue, with the fix, when the system does not allow network pings, and when Zigbee2MQTT's availability feature is off, which leaves an offline Zigbee device looking quiet instead of unavailable.
+- **A repair when Zigbee2MQTT's availability feature is off**, which leaves an offline Zigbee device looking quiet instead of unavailable.
 - **Native-speaker review** of the machine-made translations.
 
 ## License

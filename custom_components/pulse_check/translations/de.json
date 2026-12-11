@@ -420,6 +420,10 @@
     "notify_failed": {
       "title": "Pulse Check kann nicht an {target} senden",
       "description": "Das Senden einer Benachrichtigung an `{target}` ist fehlgeschlagen: {error}\n\nPulse Check versucht jede nicht zugestellte Nachricht noch einige Male. Prüfe, ob das Ziel funktioniert, zum Beispiel indem du die Notify-Aktion selbst aufrufst. Dies verschwindet von selbst, sobald eine Nachricht ankommt."
+    },
+    "pings_not_allowed": {
+      "title": "Pulse Check kann Geräte nicht anpingen",
+      "description": "Bevor ein Gerät als stumm markiert wird, fragt Pulse Check, ob es noch da ist. Dieses System erlaubt Home Assistant keine Netzwerk-Pings, daher können nur Z-Wave-Knoten gefragt werden; alle anderen Geräte werden ohne Nachfrage als stumm markiert.\n\nSo erlaubst du sie:\n- **Home Assistant OS und Supervised** erlauben sie bereits. Siehst du diese Meldung dort, melde es bitte.\n- **Home Assistant in einem Container**: Gib dem Container die Fähigkeit `NET_RAW` oder erlaube Pings ohne Root mit dem Sysctl `net.ipv4.ping_group_range` auf `0 2147483647`.\n- **Home Assistant Core** unter Linux: Setze denselben Sysctl auf dem Rechner.\n\nOder schalte **Vor dem Stumm-Markieren anpingen** unter Einstellungen → Geräte & Dienste → Pulse Check → Konfigurieren → Schwellenwerte aus.\n\nDiese Meldung verschwindet von selbst, sobald ein Ping durchkommt."
     }
   }
 }
