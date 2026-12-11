@@ -4,7 +4,7 @@ What changed in each release of Pulse Check. The section for a version is
 also its release notes on GitHub, which is what HACS shows when it offers
 the update.
 
-## Unreleased
+## 0.2.25 - 2026-12-12
 
 ### Added
 - **A repair when the system does not allow network pings.** Pulse Check
