@@ -8,8 +8,8 @@ pytest-homeassistant-custom-component==0.13.375
 # fixture patches, and every test failed at setup. Move it with the test
 # package.
 habluetooth==7.1.2
-ruff==0.17.7
-mypy==2.4.1
+ruff==0.17.8
+mypy==2.5.0
 # The integration's own requirement (manifest.json: at least this), the
 # version Home Assistant's Ping integration uses.
 icmplib==3.0.4
