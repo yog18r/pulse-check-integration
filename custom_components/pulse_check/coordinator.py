@@ -54,6 +54,7 @@ from homeassistant.helpers.debounce import Debouncer
 from homeassistant.helpers.event import async_call_later, async_track_time_interval
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
+from homeassistant.util.event_type import EventType
 
 from .const import (
     CONF_PING_QUIET,
@@ -118,7 +119,8 @@ MAX_CONCURRENT_PINGS = 10
 DATA_ASKED = f"{DOMAIN}_asked"
 
 # Registry changes (a renamed device, a new area) also change the result.
-_REGISTRY_EVENTS = (
+# Typed as any event: each carries different data, and the handler reads none.
+_REGISTRY_EVENTS: tuple[EventType[Any], ...] = (
     er.EVENT_ENTITY_REGISTRY_UPDATED,
     dr.EVENT_DEVICE_REGISTRY_UPDATED,
     ar.EVENT_AREA_REGISTRY_UPDATED,

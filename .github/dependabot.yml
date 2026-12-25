@@ -31,6 +31,10 @@ updates:
     groups:
       python-dev-tools:
         update-types: [minor, patch]
+    ignore:
+      # Pinned to what the test package's Home Assistant uses (see
+      # requirements_dev.txt); it moves with that, not on its own.
+      - dependency-name: habluetooth
 
   # The actions the CI and release workflows use.
   - package-ecosystem: github-actions

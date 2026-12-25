@@ -2,6 +2,12 @@
 # release it was built for (0.13.375 -> Home Assistant 2026.10.4), which is
 # how the integration is tested against one known HA version.
 pytest-homeassistant-custom-component==0.13.375
+# What that Home Assistant release's Bluetooth integration uses. The test
+# package's Bluetooth fixture patches habluetooth, and only requires
+# `>=4.0`, so without this pin pip takes the newest: 10.0 removed what the
+# fixture patches, and every test failed at setup. Move it with the test
+# package.
+habluetooth==7.1.2
 ruff==0.17.7
 mypy==2.4.1
 # The integration's own requirement (manifest.json: at least this), the
