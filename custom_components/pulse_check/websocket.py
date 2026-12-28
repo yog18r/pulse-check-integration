@@ -122,12 +122,19 @@ def _build_payload(
     summary = data.summary
     actions = data.actions
     settings = store.device_settings
+    outages = [outage.to_dict() for outage in data.outages]
     if readable is not None:
         devices = [d for d in devices if d.entity_ids and all(map(readable, d.entity_ids))]
         summary = summarise(devices, data.config)
         actions = action_list(devices, data.config)
         shown = {d.device_id for d in devices}
         settings = {key: value for key, value in settings.items() if key in shown}
+        # An outage names only the devices this user may see, and goes with none.
+        outages = [
+            {**outage, "deviceIds": ids}
+            for outage in outages
+            if (ids := [device_id for device_id in outage["deviceIds"] if device_id in shown])
+        ]
     return {
         "devices": [device.to_dict() for device in devices if _worth_showing(device)],
         "summary": summary.to_dict(),
@@ -137,6 +144,8 @@ def _build_payload(
         # core does not use but the card's editor shows.
         "device_settings": settings,
         "computed_at": to_iso(data.computed_at),
+        # Integrations that are down, and which of the offline devices each explains.
+        "outages": outages,
         # When maintenance mode ends, while it holds notifications back.
         "maintenance_until": to_iso(until) if until is not None else None,
         # The installed version. A page keeps the card it loaded until it is

@@ -62,6 +62,24 @@ export interface RuleConfig extends Thresholds {
   quiet_scope: 'battery' | 'all';
 }
 
+/** The kinds of outage: see `outages.py` in the integration. */
+export const OUTAGE_KINDS = ['failed', 'retrying', 'unreachable'] as const;
+export type OutageKind = (typeof OUTAGE_KINDS)[number];
+
+/** An integration that is down, and the offline devices it explains. */
+export interface Outage {
+  entryId: string;
+  /** The integration's domain, for the link to its page. */
+  domain: string;
+  /** The integration's name ("Shelly") and the entry's title ("Living room"). */
+  integration: string;
+  title: string;
+  kind: OutageKind;
+  /** What Home Assistant says went wrong, when it says. */
+  reason?: string;
+  deviceIds: string[];
+}
+
 /** One `pulse_check/subscribe` event. */
 export interface Snapshot {
   devices: DeviceHealth[];
@@ -75,6 +93,8 @@ export interface Snapshot {
   maintenanceUntil?: Date;
   /** The installed integration's version, to compare with the card's own. */
   version?: string;
+  /** Integrations that are down. */
+  outages: Outage[];
 }
 
 /* ---- small parsers ----------------------------------------------------- */
@@ -354,6 +374,9 @@ export function parseSnapshot(raw: unknown): Snapshot {
     actions: parseActions(record.actions),
     config: parseRules(record.config),
     deviceSettings,
+    outages: Array.isArray(record.outages)
+      ? record.outages.map(parseOutage).filter((o): o is Outage => o !== undefined)
+      : [],
   };
   const computedAt = date(record.computed_at);
   if (computedAt) snapshot.computedAt = computedAt;
@@ -362,6 +385,30 @@ export function parseSnapshot(raw: unknown): Snapshot {
   const version = str(record.version);
   if (version !== undefined) snapshot.version = version;
   return snapshot;
+}
+
+function parseOutage(raw: unknown): Outage | undefined {
+  if (!isRecord(raw)) return undefined;
+  const entryId = str(raw.entryId);
+  const domain = str(raw.domain);
+  const kind = str(raw.kind);
+  if (entryId === undefined || domain === undefined) return undefined;
+  if (kind === undefined || !(OUTAGE_KINDS as readonly string[]).includes(kind)) return undefined;
+  const deviceIds = Array.isArray(raw.deviceIds)
+    ? raw.deviceIds.filter((id): id is string => typeof id === 'string')
+    : [];
+  if (deviceIds.length === 0) return undefined;
+  const outage: Outage = {
+    entryId,
+    domain,
+    integration: text(raw.integration) ?? domain,
+    title: text(raw.title) ?? '',
+    kind: kind as OutageKind,
+    deviceIds,
+  };
+  const reason = text(raw.reason);
+  if (reason) outage.reason = reason;
+  return outage;
 }
 
 /* ---- subscription ------------------------------------------------------ */

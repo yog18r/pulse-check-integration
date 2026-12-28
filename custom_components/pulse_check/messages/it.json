@@ -27,6 +27,16 @@
     "one": "{integration}: {count} altro dispositivo offline o senza notizie:",
     "other": "{integration}: altri {count} dispositivi offline o senza notizie:"
   },
+  "outage_name": "{integration} ({title})",
+  "outage_failed": "{integration} non è riuscita ad avviarsi.",
+  "outage_failed_reason": "{integration} non è riuscita ad avviarsi: {reason}",
+  "outage_retrying": "{integration} non riesce a connettersi e continua a riprovare.",
+  "outage_retrying_reason": "{integration} non riesce a connettersi e continua a riprovare: {reason}",
+  "outage_unreachable": "Tutti i dispositivi di {integration} sono offline: controlla l'hub, il servizio cloud o la connessione.",
+  "outage_devices": {
+    "one": "{count} dispositivo offline:",
+    "other": "{count} dispositivi offline:"
+  },
   "action_mark_replaced": "Segna sostituita",
   "action_mark_charged": "Segna ricaricata",
   "action_remind_later": "Ricordamelo dopo",

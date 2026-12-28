@@ -29,6 +29,17 @@
     "few": "{integration}: další {count} zařízení jsou offline nebo se neozývají:",
     "other": "{integration}: dalších {count} zařízení je offline nebo se neozývá:"
   },
+  "outage_name": "{integration} ({title})",
+  "outage_failed": "{integration} se nepodařilo spustit.",
+  "outage_failed_reason": "{integration} se nepodařilo spustit: {reason}",
+  "outage_retrying": "{integration} se nemůže připojit a zkouší to znovu.",
+  "outage_retrying_reason": "{integration} se nemůže připojit a zkouší to znovu: {reason}",
+  "outage_unreachable": "Všechna zařízení {integration} jsou offline: zkontrolujte hub, cloudovou službu nebo připojení.",
+  "outage_devices": {
+    "one": "{count} zařízení offline:",
+    "few": "{count} zařízení offline:",
+    "other": "{count} zařízení offline:"
+  },
   "action_mark_replaced": "Označit jako vyměněnou",
   "action_mark_charged": "Označit jako nabitou",
   "action_remind_later": "Připomenout později",

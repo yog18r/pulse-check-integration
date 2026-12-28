@@ -3,6 +3,7 @@
   "name": "Pulse Check",
   "after_dependencies": [
     "lovelace",
+    "mqtt",
     "recorder"
   ],
   "categories": [

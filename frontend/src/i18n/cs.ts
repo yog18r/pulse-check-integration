@@ -138,6 +138,20 @@ export const cs: Catalog = {
   },
   'rows.show_less': 'Zobrazit méně',
 
+  'outage.name': '{integration} ({title})',
+  'outage.failed': '{integration} se nepodařilo spustit',
+  'outage.failed_reason': '{integration} se nepodařilo spustit: {reason}',
+  'outage.retrying': '{integration} se nemůže připojit a zkouší to znovu',
+  'outage.retrying_reason': '{integration} se nemůže připojit a zkouší to znovu: {reason}',
+  'outage.unreachable':
+    'Všechna zařízení {integration} jsou offline: zkontrolujte hub, cloudovou službu nebo připojení',
+  'outage.devices': {
+    one: '{count} zařízení offline',
+    few: '{count} zařízení offline',
+    other: '{count} zařízení offline',
+  },
+  'outage.open': 'Otevřít',
+
   'integration.title': 'Integrace: {platform}',
   'integration.phone': 'Telefon',
   'integration.unknown': 'Neznámé',

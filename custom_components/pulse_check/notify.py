@@ -58,6 +58,13 @@ outage ends with nothing more to say. Each integration has its own
 allowance, so a UniFi outage does not hold back an ESPHome alert, and
 battery messages are never held: they come one device at a time.
 
+When the cause is inside Home Assistant, it is said instead: an
+integration that failed to start or keeps retrying, or one whose devices
+are all offline at once (see `outages.py`). The offline messages of the
+devices it explains, first ones and reminders alike, go out as one per
+integration and evaluation, "Shelly failed to start: could not connect"
+and the devices it leaves offline, and do not count towards the limit.
+
 Maintenance mode (`pulse_check.maintenance_mode`) silences everything for
 a few hours while someone works on the house: migrating a Zigbee
 coordinator would otherwise produce a burst of offline and quiet alerts.
@@ -86,7 +93,6 @@ from homeassistant.helpers.event import (
     async_track_point_in_utc_time,
     async_track_time_change,
 )
-from homeassistant.loader import IntegrationNotLoaded, async_get_loaded_integration
 from homeassistant.util import dt as dt_util
 
 from .const import (
@@ -135,6 +141,7 @@ from .notify_actions import (
     is_our_action,
     notification_actions,
 )
+from .outages import Outage, integration_name
 from .storage import stored_rechargeable
 
 if TYPE_CHECKING:
@@ -196,6 +203,11 @@ CLEAR_NOTIFICATION = "clear_notification"
 def notification_tag(device_id: str, issue: str) -> str:
     """The tag of a device's notification about one issue: reminders replace it."""
     return f"pulse_check:{device_id}:{issue}"
+
+
+def outage_tag(entry_id: str) -> str:
+    """The tag of the notification about an integration that is down."""
+    return f"pulse_check:outage:{entry_id}"
 
 
 # What must outlive a reload of the entry (saving the options) but not a
@@ -359,6 +371,11 @@ class Notifier:
         # for the per-integration limit. Kept in memory: after a restart the
         # startup baseline starts afresh anyway.
         self._sent: dict[str, deque[datetime]] = self._runtime.setdefault("sent", {})
+        # During one evaluation: the integration that is down behind each
+        # offline device it explains, and the offline messages that go out
+        # as one per integration instead of one per device.
+        self._outage_of: dict[str, Outage] = {}
+        self._outage_batch: dict[str, list[tuple[DeviceHealth, dict[str, Any], bool]]] = {}
 
     # -- options -------------------------------------------------------------
 
@@ -619,6 +636,9 @@ class Notifier:
 
         state = self.store.notify
         changed = False
+        self._outage_of = {d: outage for outage in data.outages for d in outage.device_ids}
+        self._outage_batch = {}
+        tagged = self._outage_tags()
         for device in data.devices:
             stored: dict[str, dict[str, Any]] = state.get(device.device_id, {})
             current = self._issues(device, data.config, now)
@@ -637,6 +657,11 @@ class Notifier:
             if device_id not in seen:
                 del state[device_id]
                 changed = True
+
+        changed |= await self._send_outages(data.outages, now)
+        if self.clear_resolved:
+            for entry_id in sorted(tagged - self._outage_tags()):
+                await self._clear(outage_tag(entry_id))
 
         if changed:
             self.store.async_save()
@@ -742,6 +767,8 @@ class Notifier:
         # In maintenance mode `notified_at` stays empty: the summary at the
         # end of the window picks the issue up from there.
         if policy == "instant" and not self.store.in_maintenance(now):
+            if self._join_outage(device, issue, record, reminder=False):
+                return
             if self._hold_back(device, issue, record, now):
                 return
             actions = self._actions(device, issue, reminders_sent=0)
@@ -753,18 +780,23 @@ class Notifier:
         self, device: DeviceHealth, issue: Issue, record: dict[str, Any], now: datetime
     ) -> bool:
         """Send a reminder for an unresolved instant issue when it is due."""
-        if self.policy_for(device.device_id, issue.severity) != "instant":
+        # Not now: not instant; in maintenance mode, when due reminders wait
+        # for the end of the window; or held, waiting to go out with its
+        # integration's others.
+        if (
+            self.policy_for(device.device_id, issue.severity) != "instant"
+            or self.store.in_maintenance(now)
+            or "held" in record
+        ):
             return False
-        if self.store.in_maintenance(now):
-            return False  # due reminders wait for the end of the window
-        if "held" in record:
-            return False  # waiting to go out with its integration's others
         retry_at = record.get("retry_at")
         if retry_at is not None:
             if as_utc(now) < _at(retry_at):
                 return False
             if record.get("notified_at") is None:
                 # The first message never arrived: try it again.
+                if self._join_outage(device, issue, record, reminder=False):
+                    return True
                 actions = self._actions(device, issue, reminders_sent=0)
                 tag = notification_tag(device.device_id, issue.key)
                 if await self._deliver(issue.message, actions, record, now, tag):
@@ -776,6 +808,8 @@ class Notifier:
         last_at = _at(last) if last else now
         if as_utc(now) - last_at < self.reminder_interval:
             return False
+        if self._join_outage(device, issue, record, reminder=True):
+            return True  # goes out with its integration's others
         if self._hold_back(device, issue, record, now):
             return True  # the record now waits with its integration's others
         days = (as_utc(now) - _at(record["since"])).days
@@ -836,6 +870,89 @@ class Notifier:
     def _issues(self, device: DeviceHealth, config: CoreConfig, now: datetime) -> dict[str, Issue]:
         """The device's current issues, worded in Home Assistant's language."""
         return device_issues(device, config, now, self.text, self._integration_name)
+
+    # -- integrations that are down -------------------------------------------
+
+    def _join_outage(
+        self, device: DeviceHealth, issue: Issue, record: dict[str, Any], reminder: bool
+    ) -> bool:
+        """Send an offline message with its integration's, when that is down. True when joined.
+
+        The record waits in `_outage_batch` until the end of the evaluation,
+        when `_send_outages` sends one message per integration naming the
+        cause, in place of one per device.
+        """
+        if issue.key != "offline":
+            return False
+        outage = self._outage_of.get(device.device_id)
+        if outage is None:
+            return False
+        record["outage"] = outage.entry_id
+        self._outage_batch.setdefault(outage.entry_id, []).append((device, record, reminder))
+        return True
+
+    def _outage_tags(self) -> set[str]:
+        """The integrations with an outage message on a phone, still about an open record."""
+        return {
+            record["outage"]
+            for records in self.store.notify.values()
+            for record in records.values()
+            if record.get("outage_tagged")
+        }
+
+    async def _send_outages(self, outages: list[Outage], now: datetime) -> bool:
+        """Send what `_join_outage` collected: per integration, first messages then reminders."""
+        batch, self._outage_batch = self._outage_batch, {}
+        for outage in outages:
+            items = batch.get(outage.entry_id, [])
+            for reminder in (False, True):
+                group = [(device, record) for device, record, again in items if again is reminder]
+                if group:
+                    await self._send_outage(outage, group, reminder, now)
+        return bool(batch)
+
+    async def _send_outage(
+        self,
+        outage: Outage,
+        group: list[tuple[DeviceHealth, dict[str, Any]]],
+        reminder: bool,
+        now: datetime,
+    ) -> None:
+        """One message: what is wrong with the integration, then the devices it leaves offline.
+
+        Each record then counts as notified, as `_deliver` does for one
+        device's message: retried when no target takes it, its reminders
+        running from here.
+        """
+        heading = self.outage_heading(outage)
+        if reminder:
+            days = max((as_utc(now) - _at(record["since"])).days for _, record in group)
+            heading = self.text("reminder", count=days, message=heading)
+        names = sorted((device.name for device, _ in group), key=str.casefold)
+        lines = "\n".join(f"- {name}" for name in names)
+        count = self.text("outage_devices", count=len(names))
+        tag = outage_tag(outage.entry_id)
+        sent = await self._send(f"{heading}\n{count}\n{lines}", None, tag)
+        tagged = sent and bool(self._phone_targets())
+        for _, record in group:
+            if self._settle(record, sent, now, warn=record is group[0][1]):
+                record["notified_at"] = to_iso(now)
+                if reminder:
+                    record["reminders"] = record.get("reminders", 0) + 1
+                if tagged:
+                    record["outage_tagged"] = True
+
+    def outage_heading(self, outage: Outage) -> str:
+        """What is wrong with the integration, in one line."""
+        name = outage.integration
+        if outage.title and outage.title.casefold() != name.casefold():
+            name = self.text("outage_name", integration=name, title=outage.title)
+        if outage.kind == "unreachable":
+            return self.text("outage_unreachable", integration=name)
+        key = f"outage_{outage.kind}"
+        if outage.reason:
+            return self.text(f"{key}_reason", integration=name, reason=outage.reason)
+        return self.text(key, integration=name)
 
     # -- the per-integration limit -------------------------------------------
 
@@ -941,10 +1058,7 @@ class Notifier:
 
     def _integration_name(self, domain: str) -> str:
         """The integration's own name ("UniFi Network"), or its domain."""
-        try:
-            return async_get_loaded_integration(self.hass, domain).name
-        except IntegrationNotLoaded:
-            return domain
+        return integration_name(self.hass, domain)
 
     # -- maintenance mode ----------------------------------------------------
 
@@ -1097,21 +1211,32 @@ class Notifier:
         that it counts as sent anyway, so reminders follow their schedule;
         the repair issue raised by `_send` tells the user why nothing came.
         """
-        if await self._send(message, actions, tag):
-            if tag is not None and self._phone_targets():
-                record["tagged"] = True  # there is a phone notification to clear
+        sent = await self._send(message, actions, tag)
+        if sent and tag is not None and self._phone_targets():
+            record["tagged"] = True  # there is a phone notification to clear
+        return self._settle(record, sent, now)
+
+    def _settle(self, record: dict[str, Any], sent: bool, now: datetime, warn: bool = True) -> bool:
+        """Record how sending a record's message went. True when it counts as sent.
+
+        Not sent, it is tried again after `SEND_RETRY`; after `SEND_ATTEMPTS`
+        tries it counts as sent anyway. `warn` logs that once, for messages
+        about several records.
+        """
+        if sent:
             record.pop("retry_at", None)
             record.pop("attempts", None)
             return True
         attempts = record.get("attempts", 0) + 1
         if attempts >= SEND_ATTEMPTS:
-            # Not the text: it names devices and rooms, and logs get shared
-            # when asking for help, debug logs included.
-            _LOGGER.warning(
-                "Giving up on a message after %d attempts; Settings > Repairs shows "
-                "which notify target is failing",
-                attempts,
-            )
+            if warn:
+                # Not the text: it names devices and rooms, and logs get
+                # shared when asking for help, debug logs included.
+                _LOGGER.warning(
+                    "Giving up on a message after %d attempts; Settings > Repairs shows "
+                    "which notify target is failing",
+                    attempts,
+                )
             record.pop("retry_at", None)
             record.pop("attempts", None)
             return True

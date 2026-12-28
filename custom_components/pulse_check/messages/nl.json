@@ -27,6 +27,16 @@
     "one": "{integration}: nog {count} apparaat offline of zonder bericht:",
     "other": "{integration}: nog {count} apparaten offline of zonder bericht:"
   },
+  "outage_name": "{integration} ({title})",
+  "outage_failed": "{integration} kon niet starten.",
+  "outage_failed_reason": "{integration} kon niet starten: {reason}",
+  "outage_retrying": "{integration} krijgt geen verbinding en blijft het proberen.",
+  "outage_retrying_reason": "{integration} krijgt geen verbinding en blijft het proberen: {reason}",
+  "outage_unreachable": "Alle apparaten van {integration} zijn offline: controleer de hub, clouddienst of verbinding.",
+  "outage_devices": {
+    "one": "{count} apparaat offline:",
+    "other": "{count} apparaten offline:"
+  },
   "action_mark_replaced": "Als vervangen markeren",
   "action_mark_charged": "Als opgeladen markeren",
   "action_remind_later": "Later herinneren",

@@ -105,6 +105,16 @@ export const fr: Catalog = {
   'failed.ping': 'Impossible de pinguer {name}.',
   'rows.show_more': { one: 'Afficher {count} de plus', other: 'Afficher {count} de plus' },
   'rows.show_less': 'Afficher moins',
+  'outage.name': '{integration} ({title})',
+  'outage.failed': "{integration} n'a pas pu démarrer",
+  'outage.failed_reason': "{integration} n'a pas pu démarrer : {reason}",
+  'outage.retrying': '{integration} ne parvient pas à se connecter et réessaie',
+  'outage.retrying_reason': '{integration} ne parvient pas à se connecter et réessaie : {reason}',
+  'outage.unreachable':
+    'Tous les appareils de {integration} sont hors ligne : vérifiez son hub, son service cloud ou sa connexion',
+  'outage.devices': { one: '{count} appareil hors ligne', other: '{count} appareils hors ligne' },
+  'outage.open': 'Ouvrir',
+
   'integration.title': 'Intégration : {platform}',
   'integration.phone': 'Téléphone',
   'integration.unknown': 'Inconnue',

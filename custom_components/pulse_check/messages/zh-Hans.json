@@ -25,6 +25,15 @@
   "integration_held": {
     "other": "{integration}：另有 {count} 个设备离线或未上报："
   },
+  "outage_name": "{integration}（{title}）",
+  "outage_failed": "{integration} 启动失败。",
+  "outage_failed_reason": "{integration} 启动失败：{reason}",
+  "outage_retrying": "{integration} 无法连接，正在重试。",
+  "outage_retrying_reason": "{integration} 无法连接，正在重试：{reason}",
+  "outage_unreachable": "{integration} 的所有设备均已离线：请检查其网关、云服务或网络连接。",
+  "outage_devices": {
+    "other": "{count} 个设备离线："
+  },
   "action_mark_replaced": "标记已更换",
   "action_mark_charged": "标记已充电",
   "action_remind_later": "稍后提醒",

@@ -106,6 +106,17 @@ export const it: Catalog = {
   'failed.ping': 'Impossibile fare il ping a {name}.',
   'rows.show_more': { one: 'Mostra ancora {count}', other: 'Mostra altri {count}' },
   'rows.show_less': 'Mostra meno',
+  'outage.name': '{integration} ({title})',
+  'outage.failed': '{integration} non è riuscita ad avviarsi',
+  'outage.failed_reason': '{integration} non è riuscita ad avviarsi: {reason}',
+  'outage.retrying': '{integration} non riesce a connettersi e continua a riprovare',
+  'outage.retrying_reason':
+    '{integration} non riesce a connettersi e continua a riprovare: {reason}',
+  'outage.unreachable':
+    "Tutti i dispositivi di {integration} sono offline: controlla l'hub, il servizio cloud o la connessione",
+  'outage.devices': { one: '{count} dispositivo offline', other: '{count} dispositivi offline' },
+  'outage.open': 'Apri',
+
   'integration.title': 'Integrazione: {platform}',
   'integration.phone': 'Telefono',
   'integration.unknown': 'Sconosciuta',

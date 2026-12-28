@@ -424,6 +424,10 @@
     "pings_not_allowed": {
       "title": "Pulse Check ne peut pas pinguer les appareils",
       "description": "Avant de marquer un appareil comme silencieux, Pulse Check lui demande s'il est toujours là. Ce système ne permet pas à Home Assistant d'envoyer des pings réseau : seuls les nœuds Z-Wave peuvent être interrogés, et tous les autres appareils sont marqués silencieux sans l'être.\n\nPour les autoriser :\n- **Home Assistant OS et Supervised** les autorisent déjà. Si vous voyez ce message là, merci de le signaler.\n- **Home Assistant dans un conteneur** : donnez au conteneur la capacité `NET_RAW`, ou autorisez les pings sans privilèges avec le sysctl `net.ipv4.ping_group_range` réglé sur `0 2147483647`.\n- **Home Assistant Core** sous Linux : réglez le même sysctl sur la machine.\n\nOu désactivez **Pinger avant de marquer silencieux** dans Paramètres → Appareils et services → Pulse Check → Configurer → Seuils.\n\nCe message disparaît de lui-même dès qu'un ping passe."
+    },
+    "z2m_availability_off": {
+      "title": "Zigbee2MQTT ne signale pas les appareils hors ligne",
+      "description": "La disponibilité (availability) est désactivée dans le Zigbee2MQTT qui publie sur `{base_topic}` : un appareil Zigbee qui cesse de fonctionner garde donc son dernier état au lieu de devenir indisponible. Pulse Check ne remarque alors un appareil sur batterie qu'une fois resté silencieux assez longtemps, et un appareil sur secteur jamais.\n\nActivez-la dans Zigbee2MQTT sous **Settings → Availability**, ou dans son `configuration.yaml` :\n\n```yaml\navailability:\n  enabled: true\n```\n\nPuis redémarrez Zigbee2MQTT. Il interroge alors lui-même les appareils sur secteur et marque un appareil sur batterie indisponible après 25 heures sans message, et Pulse Check les affiche hors ligne.\n\nCe problème disparaît de lui-même une fois la disponibilité activée."
     }
   }
 }

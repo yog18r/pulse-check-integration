@@ -79,6 +79,67 @@ describe('App', () => {
     );
   });
 
+  it('says which integration is down above the Connectivity list', async () => {
+    const shelly = {
+      entryId: 'entry_shelly',
+      domain: 'shelly',
+      integration: 'Shelly',
+      title: 'Garage hub',
+      kind: 'retrying',
+      reason: 'Failed to connect',
+      deviceIds: ['dev_a'],
+    };
+    const hue = {
+      entryId: 'entry_hue',
+      domain: 'hue',
+      integration: 'Philips Hue',
+      title: 'Philips Hue',
+      kind: 'unreachable',
+      deviceIds: ['dev_b', 'dev_c', 'dev_d'],
+    };
+    const { emit } = renderApp({ show_tabs: ['connectivity'] }, { admin: true });
+    await screen.findByText(/devices need attention/);
+    emit({ ...SNAPSHOT_PAYLOAD, outages: [hue, shelly] });
+    expect(
+      await screen.findByText(
+        '⚠️ Shelly (Garage hub) cannot connect and keeps trying: Failed to connect · 1 device offline',
+      ),
+    ).toBeInTheDocument();
+    // A title that only repeats the integration's name is left out.
+    expect(
+      screen.getByText(
+        '⚠️ Every device of Philips Hue is offline: check its hub, cloud service or connection · 3 devices offline',
+      ),
+    ).toBeInTheDocument();
+    const links = screen.getAllByRole('link', { name: 'Open' });
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/config/integrations/integration/hue',
+      '/config/integrations/integration/shelly',
+    ]);
+  });
+
+  it('links an integration that is down for administrators only', async () => {
+    const { emit } = renderApp({ show_tabs: ['connectivity'] }, { admin: false });
+    await screen.findByText(/devices need attention/);
+    emit({
+      ...SNAPSHOT_PAYLOAD,
+      outages: [
+        {
+          entryId: 'entry_shelly',
+          domain: 'shelly',
+          integration: 'Shelly',
+          title: '',
+          kind: 'failed',
+          deviceIds: ['dev_a'],
+        },
+      ],
+    });
+    expect(
+      await screen.findByText('⚠️ Shelly failed to start · 1 device offline'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Open' })).not.toBeInTheDocument();
+  });
+
   it('shows devices an integration no longer provides as stale, not offline', async () => {
     const { emit } = renderApp();
     await screen.findByText('⚠️ 7 devices need attention');

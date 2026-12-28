@@ -424,6 +424,10 @@
     "pings_not_allowed": {
       "title": "Pulse Check kan geen apparaten pingen",
       "description": "Voordat een apparaat als stil wordt gemarkeerd, vraagt Pulse Check of het er nog is. Dit systeem laat Home Assistant geen netwerkpings versturen, dus alleen Z-Wave-nodes kunnen gevraagd worden; alle andere apparaten worden zonder vraag als stil gemarkeerd.\n\nZo sta je ze toe:\n- **Home Assistant OS en Supervised** staan ze al toe. Zie je deze melding daar, meld het dan.\n- **Home Assistant in een container**: geef de container de capability `NET_RAW`, of sta pings zonder rootrechten toe met de sysctl `net.ipv4.ping_group_range` op `0 2147483647`.\n- **Home Assistant Core** op Linux: stel dezelfde sysctl in op de machine.\n\nOf zet **Pingen voordat een apparaat stil heet** uit onder Instellingen → Apparaten & diensten → Pulse Check → Configureren → Drempels.\n\nDeze melding verdwijnt vanzelf zodra een ping doorkomt."
+    },
+    "z2m_availability_off": {
+      "title": "Zigbee2MQTT meldt geen offline apparaten",
+      "description": "Beschikbaarheid (availability) staat uit in de Zigbee2MQTT die publiceert op `{base_topic}`, dus een Zigbee-apparaat dat niet meer werkt blijft zijn laatste toestand tonen in plaats van onbeschikbaar te worden. Pulse Check merkt een apparaat op batterijen dan pas op als het lang genoeg stil is geweest, en een apparaat op netstroom helemaal niet.\n\nZet het aan in Zigbee2MQTT onder **Settings → Availability**, of in de `configuration.yaml`:\n\n```yaml\navailability:\n  enabled: true\n```\n\nHerstart daarna Zigbee2MQTT. Het pingt apparaten op netstroom dan zelf en markeert een apparaat op batterijen na 25 uur zonder bericht als onbeschikbaar, en Pulse Check toont beide als offline.\n\nDit verdwijnt vanzelf zodra beschikbaarheid aan staat."
     }
   }
 }

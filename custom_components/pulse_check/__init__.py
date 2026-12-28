@@ -50,6 +50,7 @@ from .ping import clear_pings_not_allowed
 from .services import async_setup_services
 from .storage import DATA_STORE, PulseCheckStore
 from .websocket import async_setup_websocket
+from .zigbee2mqtt_watch import async_watch_zigbee2mqtt
 
 if TYPE_CHECKING:
     from homeassistant.helpers.typing import ConfigType
@@ -109,6 +110,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: PulseCheckConfigEntry) -
     hass.data[DATA_COORDINATOR] = coordinator
     _remove_maintenance_binary_sensor(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    # Zigbee2MQTT with its availability feature off: a repair says so.
+    entry.async_create_background_task(
+        hass, async_watch_zigbee2mqtt(hass, entry), "pulse_check zigbee2mqtt settings"
+    )
 
     # Notifications react to every recompute from here on.
     notifier = Notifier(hass, entry, coordinator, await async_load_messages(hass))

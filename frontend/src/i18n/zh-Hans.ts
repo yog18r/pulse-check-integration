@@ -104,6 +104,15 @@ export const zhHans: Catalog = {
   'rows.show_more': { other: '再显示 {count} 个' },
   'rows.show_less': '收起',
 
+  'outage.name': '{integration}（{title}）',
+  'outage.failed': '{integration} 启动失败',
+  'outage.failed_reason': '{integration} 启动失败：{reason}',
+  'outage.retrying': '{integration} 无法连接，正在重试',
+  'outage.retrying_reason': '{integration} 无法连接，正在重试：{reason}',
+  'outage.unreachable': '{integration} 的所有设备均已离线：请检查其网关、云服务或网络连接',
+  'outage.devices': { other: '{count} 个设备离线' },
+  'outage.open': '打开',
+
   'integration.title': '集成：{platform}',
   'integration.phone': '手机',
   'integration.unknown': '未知',

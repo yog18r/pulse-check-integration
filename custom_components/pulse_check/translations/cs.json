@@ -424,6 +424,10 @@
     "pings_not_allowed": {
       "title": "Pulse Check nemůže pingat zařízení",
       "description": "Než Pulse Check označí zařízení jako tiché, zeptá se ho, zda je stále dostupné. Tento systém nedovoluje Home Assistantu posílat síťové pingy, takže se lze ptát jen uzlů Z-Wave; všechna ostatní zařízení se označí jako tichá bez dotazu.\n\nJak je povolit:\n- **Home Assistant OS a Supervised** je povolují už teď. Pokud tuto zprávu vidíte tam, nahlaste to prosím.\n- **Home Assistant v kontejneru**: dejte kontejneru oprávnění `NET_RAW`, nebo povolte pingy bez oprávnění roota pomocí sysctl `net.ipv4.ping_group_range` nastaveného na `0 2147483647`.\n- **Home Assistant Core** na Linuxu: nastavte stejný sysctl na počítači.\n\nNebo vypněte **Před označením jako tiché zařízení otestovat** v Nastavení → Zařízení a služby → Pulse Check → Konfigurovat → Prahy.\n\nTato zpráva zmizí sama, jakmile nějaký ping projde."
+    },
+    "z2m_availability_off": {
+      "title": "Zigbee2MQTT nehlásí zařízení offline",
+      "description": "V Zigbee2MQTT, které publikuje na `{base_topic}`, je vypnutá dostupnost (availability), takže zařízení Zigbee, které přestane fungovat, dál ukazuje svůj poslední stav, místo aby bylo nedostupné. Pulse Check si pak bateriového zařízení všimne, až když dost dlouho mlčí, a zařízení napájeného ze sítě vůbec.\n\nZapněte ji v Zigbee2MQTT v **Settings → Availability** nebo v jeho `configuration.yaml`:\n\n```yaml\navailability:\n  enabled: true\n```\n\nPotom Zigbee2MQTT restartujte. Bude samo pingat zařízení napájená ze sítě a bateriové zařízení označí jako nedostupné po 25 hodinách bez zprávy, a Pulse Check je ukáže jako offline.\n\nTato oprava zmizí sama, jakmile bude dostupnost zapnutá."
     }
   }
 }

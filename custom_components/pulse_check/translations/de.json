@@ -424,6 +424,10 @@
     "pings_not_allowed": {
       "title": "Pulse Check kann Geräte nicht anpingen",
       "description": "Bevor ein Gerät als stumm markiert wird, fragt Pulse Check, ob es noch da ist. Dieses System erlaubt Home Assistant keine Netzwerk-Pings, daher können nur Z-Wave-Knoten gefragt werden; alle anderen Geräte werden ohne Nachfrage als stumm markiert.\n\nSo erlaubst du sie:\n- **Home Assistant OS und Supervised** erlauben sie bereits. Siehst du diese Meldung dort, melde es bitte.\n- **Home Assistant in einem Container**: Gib dem Container die Fähigkeit `NET_RAW` oder erlaube Pings ohne Root mit dem Sysctl `net.ipv4.ping_group_range` auf `0 2147483647`.\n- **Home Assistant Core** unter Linux: Setze denselben Sysctl auf dem Rechner.\n\nOder schalte **Vor dem Stumm-Markieren anpingen** unter Einstellungen → Geräte & Dienste → Pulse Check → Konfigurieren → Schwellenwerte aus.\n\nDiese Meldung verschwindet von selbst, sobald ein Ping durchkommt."
+    },
+    "z2m_availability_off": {
+      "title": "Zigbee2MQTT meldet keine Offline-Geräte",
+      "description": "Im Zigbee2MQTT, das unter `{base_topic}` veröffentlicht, ist die Verfügbarkeit (Availability) aus. Ein Zigbee-Gerät, das nicht mehr funktioniert, zeigt daher weiter seinen letzten Zustand, statt nicht verfügbar zu werden. Pulse Check bemerkt ein Batteriegerät dann erst, wenn es lange genug stumm war, und ein Netzgerät gar nicht.\n\nSchalte sie in Zigbee2MQTT unter **Settings → Availability** ein, oder in seiner `configuration.yaml`:\n\n```yaml\navailability:\n  enabled: true\n```\n\nStarte Zigbee2MQTT danach neu. Es pingt Netzgeräte dann selbst an und markiert ein Batteriegerät nach 25 Stunden ohne Nachricht als nicht verfügbar, und Pulse Check zeigt beide als offline.\n\nDiese Meldung verschwindet von selbst, sobald die Verfügbarkeit eingeschaltet ist."
     }
   }
 }

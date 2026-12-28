@@ -119,6 +119,17 @@ export const de: Catalog = {
   'rows.show_more': { one: '{count} weitere anzeigen', other: '{count} weitere anzeigen' },
   'rows.show_less': 'Weniger anzeigen',
 
+  'outage.name': '{integration} ({title})',
+  'outage.failed': '{integration} konnte nicht starten',
+  'outage.failed_reason': '{integration} konnte nicht starten: {reason}',
+  'outage.retrying': '{integration} kann keine Verbindung herstellen und versucht es weiter',
+  'outage.retrying_reason':
+    '{integration} kann keine Verbindung herstellen und versucht es weiter: {reason}',
+  'outage.unreachable':
+    'Alle Geräte von {integration} sind offline: Prüfe Hub, Cloud-Dienst oder Verbindung',
+  'outage.devices': { one: '{count} Gerät offline', other: '{count} Geräte offline' },
+  'outage.open': 'Öffnen',
+
   'integration.title': 'Integration: {platform}',
   'integration.phone': 'Telefon',
   'integration.unknown': 'Unbekannt',

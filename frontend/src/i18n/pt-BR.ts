@@ -111,6 +111,16 @@ export const ptBR: Catalog = {
   'rows.show_more': { one: 'Mostrar mais {count}', other: 'Mostrar mais {count}' },
   'rows.show_less': 'Mostrar menos',
 
+  'outage.name': '{integration} ({title})',
+  'outage.failed': '{integration} não conseguiu iniciar',
+  'outage.failed_reason': '{integration} não conseguiu iniciar: {reason}',
+  'outage.retrying': '{integration} não consegue se conectar e continua tentando',
+  'outage.retrying_reason': '{integration} não consegue se conectar e continua tentando: {reason}',
+  'outage.unreachable':
+    'Todos os dispositivos de {integration} estão offline: verifique o hub, o serviço em nuvem ou a conexão',
+  'outage.devices': { one: '{count} dispositivo offline', other: '{count} dispositivos offline' },
+  'outage.open': 'Abrir',
+
   'integration.title': 'Integração: {platform}',
   'integration.phone': 'Celular',
   'integration.unknown': 'Desconhecida',

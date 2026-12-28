@@ -89,6 +89,7 @@ from .core.thresholds import battery_levels
 from .history import HistoryTracker
 from .notify import DATA_RUNTIME
 from .options import core_config_from_options
+from .outages import Outage, find_outages
 from .ping import async_ping_device
 from .replacements import ReplacementTracker
 from .storage import shared_store
@@ -140,6 +141,8 @@ class PulseCheckData:
     next_to_run_out: DeviceHealth | None = None
     # The devices by id, for entities that look up their own.
     by_id: dict[str, DeviceHealth] = field(default_factory=dict)
+    # Integrations that are down, with the offline devices each explains.
+    outages: list[Outage] = field(default_factory=list)
 
 
 class PulseCheckCoordinator(DataUpdateCoordinator[PulseCheckData]):
@@ -392,6 +395,7 @@ class PulseCheckCoordinator(DataUpdateCoordinator[PulseCheckData]):
             computed_at=now,
             next_to_run_out=next_to_run_out,
             by_id={device.device_id: device for device in devices},
+            outages=find_outages(self.hass, devices),
         )
 
     async def _ask_quiet_devices(self, devices: list[DeviceHealth]) -> set[str]:

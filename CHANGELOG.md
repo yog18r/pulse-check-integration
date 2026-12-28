@@ -6,6 +6,22 @@ the update.
 
 ## Unreleased
 
+### Added
+- **One message when an integration is down.** When Home Assistant could
+  not set an integration up, or keeps retrying, its offline devices no
+  longer each get a message: one says what is wrong, such as "Shelly
+  (Garage hub) cannot connect and keeps trying: Failed to connect", and
+  lists them. The same goes for an integration that is running while
+  every one of its devices, at least three, is offline, which points at
+  its hub or connection. Reminders come as one message too. The card
+  shows a line for each above the Connectivity list, with a link to the
+  integration for administrators.
+- **A repair when Zigbee2MQTT's availability feature is off.** Without it
+  Zigbee2MQTT never marks a device unavailable, so a dead mains device is
+  never noticed and a battery one only once it counts as quiet. Pulse
+  Check reads the settings Zigbee2MQTT publishes over MQTT and says so
+  under Settings → Repairs, with how to turn it on.
+
 ### Fixed
 - A sparkline keeps the day (or hour) its window starts in, which it lost
   when history reads were combined in 0.2.21.

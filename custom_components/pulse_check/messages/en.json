@@ -27,6 +27,16 @@
     "one": "{integration}: {count} more device offline or not heard from:",
     "other": "{integration}: {count} more devices offline or not heard from:"
   },
+  "outage_name": "{integration} ({title})",
+  "outage_failed": "{integration} failed to start.",
+  "outage_failed_reason": "{integration} failed to start: {reason}",
+  "outage_retrying": "{integration} cannot connect and keeps trying.",
+  "outage_retrying_reason": "{integration} cannot connect and keeps trying: {reason}",
+  "outage_unreachable": "Every device of {integration} is offline: check its hub, cloud service or connection.",
+  "outage_devices": {
+    "one": "{count} device offline:",
+    "other": "{count} devices offline:"
+  },
   "action_mark_replaced": "Mark replaced",
   "action_mark_charged": "Mark charged",
   "action_remind_later": "Remind me later",

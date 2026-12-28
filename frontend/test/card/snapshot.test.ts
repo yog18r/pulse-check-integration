@@ -14,6 +14,32 @@ import {
 import { deviceEntry, fakeHass, SNAPSHOT_PAYLOAD } from '../fixtures/snapshot';
 
 describe('parseSnapshot', () => {
+  it('keeps the outages it can use and drops the rest', () => {
+    const good = {
+      entryId: 'e1',
+      domain: 'shelly',
+      integration: 'Shelly',
+      title: 'Garage hub',
+      kind: 'failed',
+      reason: 'x'.repeat(MAX_TEXT + 50),
+      deviceIds: ['dev_a', 7],
+    };
+    const snapshot = parseSnapshot({
+      ...SNAPSHOT_PAYLOAD,
+      outages: [
+        good,
+        { ...good, kind: 'melted' },
+        { ...good, deviceIds: [] },
+        { ...good, domain: undefined },
+        'nonsense',
+      ],
+    });
+    expect(snapshot.outages).toHaveLength(1);
+    expect(snapshot.outages[0]).toMatchObject({ kind: 'failed', deviceIds: ['dev_a'] });
+    expect(snapshot.outages[0]?.reason).toHaveLength(MAX_TEXT);
+    expect(parseSnapshot(SNAPSHOT_PAYLOAD).outages).toEqual([]);
+  });
+
   it('turns the integration event into typed data, dates included', () => {
     const snapshot = parseSnapshot({
       ...SNAPSHOT_PAYLOAD,

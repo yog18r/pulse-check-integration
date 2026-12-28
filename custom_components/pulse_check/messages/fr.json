@@ -27,6 +27,16 @@
     "one": "{integration} : {count} autre appareil hors ligne ou sans nouvelles :",
     "other": "{integration} : {count} autres appareils hors ligne ou sans nouvelles :"
   },
+  "outage_name": "{integration} ({title})",
+  "outage_failed": "{integration} n'a pas pu démarrer.",
+  "outage_failed_reason": "{integration} n'a pas pu démarrer : {reason}",
+  "outage_retrying": "{integration} ne parvient pas à se connecter et réessaie.",
+  "outage_retrying_reason": "{integration} ne parvient pas à se connecter et réessaie : {reason}",
+  "outage_unreachable": "Tous les appareils de {integration} sont hors ligne : vérifiez son hub, son service cloud ou sa connexion.",
+  "outage_devices": {
+    "one": "{count} appareil hors ligne :",
+    "other": "{count} appareils hors ligne :"
+  },
   "action_mark_replaced": "Marquer remplacée",
   "action_mark_charged": "Marquer rechargée",
   "action_remind_later": "Me rappeler plus tard",

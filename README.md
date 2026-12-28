@@ -35,7 +35,7 @@ Home Assistant has all the data to spot this, but it is spread across hundreds o
 - Everything grouped by **device**, not entity, so each physical thing appears once
 - In **ten languages**: English, German, French, Spanish, Dutch, Italian, Brazilian Portuguese, Polish, Simplified Chinese and Czech
 
-It reads what Home Assistant already knows: the state machine and the registries. **It contacts a device only** when the device is about to be marked quiet, to ask once whether it is still there (which you can turn off; see [Asking before quiet](#how-detection-works)), and when you ask it yourself, with the card's 📶 button or `pulse_check.ping`.
+It reads what Home Assistant already knows: the state machine, the registries and, with MQTT set up, the settings Zigbee2MQTT publishes. **It contacts a device only** when the device is about to be marked quiet, to ask once whether it is still there (which you can turn off; see [Asking before quiet](#how-detection-works)), and when you ask it yourself, with the card's 📶 button or `pulse_check.ping`.
 
 <!-- ha-marketplace:exclude-start -->
 ## Installation
@@ -182,6 +182,7 @@ Settings saved for something that is no longer found are listed with ⚠, so the
 
 - **🔋 Batteries**: every battery-powered device, lowest first (or soonest to run out), with a coloured bar, a trend sparkline, "~12d left" (for a battery charged every day, "charge in ~6h · usually lowest 24%", or just "usually lowest 47%" when it never runs down to the warning level, like a home battery topped up by solar), and a note when a battery is draining much faster than it used to
 - **📡 Connectivity**: anything offline, not heard from within its threshold, or no longer provided by its integration, and services or entities with no device that have stopped working (shown as *Unavailable*). Underneath, **🔍 to look at** lists working devices with a part that has stopped, such as a Hydrawise controller whose daily watering time is unavailable. They are only listed: no alert, no notification, and they never count as needing attention
+- **An integration that is down**, above the Connectivity list, one line each: "Shelly (Garage hub) cannot connect and keeps trying: Failed to connect · 3 devices offline", with **Open** to the integration's page for administrators (see [Outages](#outages))
 - **🛠️ Actions** (optional tab): "Replace 2 × AA in Kitchen Mini Switch", "Charge Office Tablet", a to-buy total, and a **Done** button that records the replacement. For ten seconds afterwards an **Undo** takes a mistaken tap back
 - **Ping** 📶 a quiet device from its Connectivity row (administrators only, like the action it runs) and see what came of it: it answered, in which case it counts as heard from and leaves the list; it did not; or why it could not be asked, such as Home Assistant not knowing its address. Asking can take some ten seconds
 - **Snooze** a device for 1, 7 or 30 days, or indefinitely. Snoozes live in the integration, so every dashboard, phone and notification agrees. An indefinitely snoozed device stays on the snoozed list; after snoozing one, the card points out that ignoring it in the per-device settings leaves it out altogether (with a link to them for administrators)
@@ -257,9 +258,12 @@ This is the contract between the integration and the card. The card, or anything
   "device_settings": { "<device id>": { "battery_type": "CR2450", "battery_count": 2, "notify_policy": "weekly" } },
   "computed_at": "2026-10-15T10:00:00.000Z",
   "maintenance_until": null,
+  "outages": [],
   "version": "0.2.25"
 }
 ```
+
+`outages` lists the integrations that are down (see [Outages](#outages)), each as `{ entryId, domain, integration, title, kind, reason, deviceIds }`: `kind` is `failed`, `retrying` or `unreachable`, `reason` is what Home Assistant gives as the cause (or null), and `deviceIds` are its devices that are offline, only those the user may read.
 
 `version` is the installed integration's. A browser tab keeps running the card it loaded until it is refreshed, so after an update the card compares this with its own version and, when they differ, offers a **Refresh** button.
 
@@ -337,6 +341,18 @@ Every transition also writes a line to the logbook, such as "Home offline" and l
 An outage outside Home Assistant can knock dozens of devices over at once: a UniFi controller updating, a server restart, a Wi-Fi access point rebooting. Without a limit that would be one message per device. So offline and quiet messages are limited **per integration**: three an hour by default, set under Notifications in the options. After that, the rest of that integration's problems wait an hour and go out as one message, such as "UniFi Network: 19 more devices offline or not heard from", followed by the list. Only devices still wrong at that point are listed, so an outage that is over within the hour ends with nothing more to say.
 
 Each integration has its own allowance: a UniFi outage that used up its three does not hold back an ESPHome device going offline. Battery messages are never held back, because they come one device at a time and a critical battery should not wait. Reminders count against the limit too, so a long outage does not turn into a burst of reminders three days later. When you know the work is coming, maintenance mode below is still the better tool.
+
+When the cause is inside Home Assistant, Pulse Check says so instead. An integration is **down** when Home Assistant could not set it up or keeps retrying (its card under **Settings → Devices & services** shows the error), while at least one of its devices is offline; or when it is set up but every one of its devices, at least three, is offline at once, which points at its hub, cloud service or connection. Its devices' offline messages then go out as one, with the cause first:
+
+```text
+Shelly (Garage hub) cannot connect and keeps trying: Failed to connect
+3 devices offline:
+- Kitchen H&T
+- Office Plug
+- Porch Light
+```
+
+Its reminders come as one message too, and none of it counts against the per-integration limit. On a phone it is one notification, cleared once all of those devices are back. Each device still gets its line in the logbook and its event. The integration's own name is used, with the entry's title when it says something more; each device belongs to the config entry most of its entities come from. Devices on a daily or weekly policy are left to their digest, and nothing changes in maintenance mode, whose summary lists devices as usual.
 
 ### Maintenance mode
 
@@ -444,7 +460,7 @@ availability:
   enabled: true
 ```
 
-It then pings mains devices itself and marks a battery device unavailable after 25 hours without a message, so both show as offline.
+It then pings mains devices itself and marks a battery device unavailable after 25 hours without a message, so both show as offline. While it is off, a repair under **Settings → Repairs** says so and how to turn it on, one per Zigbee2MQTT instance. Pulse Check reads this from the settings Zigbee2MQTT publishes (retained, on `zigbee2mqtt/bridge/info`, or under another base topic up to two levels deep), so it needs Home Assistant's MQTT integration and sends nothing; the repair goes away by itself once availability is on.
 
 **Severity.** *Critical*: offline, battery at or below the critical level (default 15 %, or the device's own), a binary low-battery sensor, or a dead Z-Wave node. *Warning*: battery at or below the warning level (default 30 %, or the device's own), quiet, or not provided. A service or an entity with no device that is unavailable is critical, like an offline device. Snoozed devices read as ok.
 
@@ -543,7 +559,7 @@ ruff check . && ruff format --check . && mypy
 pytest
 ```
 
-The test suite (464 tests) runs in about a minute and a half. `tests/core/` tests the pure rules without Home Assistant; the other tests run the integration in a real test instance and share their setup helpers through `tests/helpers.py`. A test that hangs fails after two minutes.
+The test suite (490 tests) runs in about a minute and a half. `tests/core/` tests the pure rules without Home Assistant; the other tests run the integration in a real test instance and share their setup helpers through `tests/helpers.py`. A test that hangs fails after two minutes.
 
 `tests/fixtures/card_contract.json` pins what the integration sends the card: a device with every optional field, a summary and a history result. Python fails if it emits something different, and the card's `contract.test.ts` fails if it stops reading a field. After a deliberate change, regenerate it with `PULSE_CHECK_UPDATE_CONTRACT=1 pytest tests/test_card_contract.py` and update the card to match.
 
@@ -553,7 +569,7 @@ The test suite (464 tests) runs in about a minute and a half. `tests/core/` test
 cd frontend
 npm ci
 npm run dev      # demo page with a fake subscription, no Home Assistant needed
-npm run check    # typecheck, lint, format check, tests (187), build
+npm run check    # typecheck, lint, format check, tests (190), build
 ```
 
 With the demo running, `python frontend/docs/screenshots.py` retakes the README screenshots from it.
@@ -571,6 +587,7 @@ Pulse Check needs no accounts, passwords or keys of its own, and talks to no out
 - **Everyday actions** (snooze, mark replaced or charged, maintenance mode) need permission to control Pulse Check's entities, which every user but a read-only one has.
 - **Settings.** The options, the per-device settings and the `set_device_settings`, `refresh` and `ping` actions are for administrators only (see [Services](#services)).
 - **Notifications** name the device, its area and the problem. They go only to the targets you choose, and through whatever those use: a phone's notification goes via Apple's or Google's push service, an e-mail via your mail provider. If a message cannot be sent, the log says so without its text.
+- **MQTT.** With Home Assistant's MQTT integration set up, Pulse Check subscribes to Zigbee2MQTT's `bridge/info` topics to read whether its availability feature is on. It publishes nothing.
 - **The network.** A device is pinged only at a private address Home Assistant already holds for it (see [Asking before quiet](#how-detection-works)), never one looked up by name, and only when it is about to be marked quiet or an administrator asks.
 - **What is stored** in `.storage/pulse_check.data`: per-device settings, snoozes, when each device was last heard from, notification state, and battery replacements and charges. It is included in Home Assistant's backups like the rest of `.storage`, and deleted when Pulse Check is removed.
 - **Diagnostics** leave out names, ids, addresses and anything typed in (see [Reporting a problem](#reporting-a-problem)).
@@ -587,7 +604,6 @@ It leaves out anything that identifies your home or the people in it. Devices ar
 Planned next, roughly in order:
 
 - **Batteries to buy as a to-do list.** A to-do entity listing the batteries due for replacement, by type and count, so they show up in Home Assistant's to-do lists and can be ticked off when bought.
-- **A repair when Zigbee2MQTT's availability feature is off**, which leaves an offline Zigbee device looking quiet instead of unavailable.
 - **Native-speaker review** of the machine-made translations.
 
 ## License

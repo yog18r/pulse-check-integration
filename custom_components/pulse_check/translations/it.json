@@ -424,6 +424,10 @@
     "pings_not_allowed": {
       "title": "Pulse Check non riesce a fare il ping ai dispositivi",
       "description": "Prima di segnare un dispositivo come silenzioso, Pulse Check gli chiede se è ancora presente. Questo sistema non consente a Home Assistant di inviare ping di rete, quindi si possono interrogare solo i nodi Z-Wave; tutti gli altri dispositivi vengono segnati come silenziosi senza chiedere.\n\nPer consentirli:\n- **Home Assistant OS e Supervised** li consentono già. Se vedi questo avviso lì, segnalalo.\n- **Home Assistant in un container**: dai al container la capability `NET_RAW`, oppure consenti i ping senza privilegi con il sysctl `net.ipv4.ping_group_range` impostato a `0 2147483647`.\n- **Home Assistant Core** su Linux: imposta lo stesso sysctl sulla macchina.\n\nOppure disattiva **Fare ping prima di segnare come silenzioso** in Impostazioni → Dispositivi e servizi → Pulse Check → Configura → Soglie.\n\nQuesto avviso scompare da solo appena un ping va a buon fine."
+    },
+    "z2m_availability_off": {
+      "title": "Zigbee2MQTT non segnala i dispositivi offline",
+      "description": "La disponibilità (availability) è disattivata nello Zigbee2MQTT che pubblica su `{base_topic}`, quindi un dispositivo Zigbee che smette di funzionare continua a mostrare il suo ultimo stato invece di diventare non disponibile. Pulse Check si accorge allora di un dispositivo a batteria solo quando è rimasto silenzioso abbastanza a lungo, e di uno alimentato da rete mai.\n\nAttivala in Zigbee2MQTT in **Settings → Availability**, oppure nel suo `configuration.yaml`:\n\n```yaml\navailability:\n  enabled: true\n```\n\nPoi riavvia Zigbee2MQTT. Interrogherà da solo i dispositivi alimentati da rete e segnerà come non disponibile un dispositivo a batteria dopo 25 ore senza messaggi, e Pulse Check li mostrerà offline.\n\nQuesto avviso scompare da solo quando la disponibilità è attiva."
     }
   }
 }

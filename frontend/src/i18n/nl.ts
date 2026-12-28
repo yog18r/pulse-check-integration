@@ -114,6 +114,16 @@ export const nl: Catalog = {
   'rows.show_more': { one: 'Nog {count} tonen', other: 'Nog {count} tonen' },
   'rows.show_less': 'Minder tonen',
 
+  'outage.name': '{integration} ({title})',
+  'outage.failed': '{integration} kon niet starten',
+  'outage.failed_reason': '{integration} kon niet starten: {reason}',
+  'outage.retrying': '{integration} krijgt geen verbinding en blijft het proberen',
+  'outage.retrying_reason': '{integration} krijgt geen verbinding en blijft het proberen: {reason}',
+  'outage.unreachable':
+    'Alle apparaten van {integration} zijn offline: controleer de hub, clouddienst of verbinding',
+  'outage.devices': { one: '{count} apparaat offline', other: '{count} apparaten offline' },
+  'outage.open': 'Openen',
+
   'integration.title': 'Integratie: {platform}',
   'integration.phone': 'Telefoon',
   'integration.unknown': 'Onbekend',

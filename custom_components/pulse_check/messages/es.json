@@ -27,6 +27,16 @@
     "one": "{integration}: {count} dispositivo más desconectado o sin noticias:",
     "other": "{integration}: {count} dispositivos más desconectados o sin noticias:"
   },
+  "outage_name": "{integration} ({title})",
+  "outage_failed": "{integration} no pudo iniciarse.",
+  "outage_failed_reason": "{integration} no pudo iniciarse: {reason}",
+  "outage_retrying": "{integration} no puede conectarse y sigue intentándolo.",
+  "outage_retrying_reason": "{integration} no puede conectarse y sigue intentándolo: {reason}",
+  "outage_unreachable": "Todos los dispositivos de {integration} están desconectados: revisa su hub, su servicio en la nube o su conexión.",
+  "outage_devices": {
+    "one": "{count} dispositivo desconectado:",
+    "other": "{count} dispositivos desconectados:"
+  },
   "action_mark_replaced": "Marcar cambiada",
   "action_mark_charged": "Marcar cargada",
   "action_remind_later": "Recordármelo luego",

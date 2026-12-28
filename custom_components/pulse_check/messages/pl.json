@@ -30,6 +30,17 @@
     "few": "{integration}: jeszcze {count} urządzenia offline lub bez sygnału:",
     "many": "{integration}: jeszcze {count} urządzeń offline lub bez sygnału:"
   },
+  "outage_name": "{integration} ({title})",
+  "outage_failed": "Nie udało się uruchomić {integration}.",
+  "outage_failed_reason": "Nie udało się uruchomić {integration}: {reason}",
+  "outage_retrying": "{integration} nie może się połączyć i ponawia próby.",
+  "outage_retrying_reason": "{integration} nie może się połączyć i ponawia próby: {reason}",
+  "outage_unreachable": "Wszystkie urządzenia {integration} są offline: sprawdź hub, usługę w chmurze lub połączenie.",
+  "outage_devices": {
+    "one": "{count} urządzenie offline:",
+    "few": "{count} urządzenia offline:",
+    "many": "{count} urządzeń offline:"
+  },
   "action_mark_replaced": "Oznacz wymianę",
   "action_mark_charged": "Oznacz ładowanie",
   "action_remind_later": "Przypomnij później",

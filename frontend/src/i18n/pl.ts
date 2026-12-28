@@ -153,6 +153,21 @@ export const pl: Catalog = {
   },
   'rows.show_less': 'Pokaż mniej',
 
+  'outage.name': '{integration} ({title})',
+  'outage.failed': 'Nie udało się uruchomić {integration}',
+  'outage.failed_reason': 'Nie udało się uruchomić {integration}: {reason}',
+  'outage.retrying': '{integration} nie może się połączyć i ponawia próby',
+  'outage.retrying_reason': '{integration} nie może się połączyć i ponawia próby: {reason}',
+  'outage.unreachable':
+    'Wszystkie urządzenia {integration} są offline: sprawdź hub, usługę w chmurze lub połączenie',
+  'outage.devices': {
+    one: '{count} urządzenie offline',
+    few: '{count} urządzenia offline',
+    many: '{count} urządzeń offline',
+    other: '{count} urządzenia offline',
+  },
+  'outage.open': 'Otwórz',
+
   'integration.title': 'Integracja: {platform}',
   'integration.phone': 'Telefon',
   'integration.unknown': 'Nieznana',

@@ -424,6 +424,10 @@
     "pings_not_allowed": {
       "title": "Pulse Check 无法 ping 设备",
       "description": "在将设备标记为久未上报之前，Pulse Check 会询问它是否仍然在线。此系统不允许 Home Assistant 发送网络 ping，因此只能询问 Z-Wave 节点；其他设备都会在未经询问的情况下被标记为久未上报。\n\n允许方法：\n- **Home Assistant OS 和 Supervised** 已经允许。如果你在那里看到此消息，请报告。\n- **容器中的 Home Assistant**：为容器授予 `NET_RAW` 能力，或将 sysctl `net.ipv4.ping_group_range` 设为 `0 2147483647` 以允许非特权 ping。\n- **Linux 上的 Home Assistant Core**：在本机上设置同样的 sysctl。\n\n或者在 设置 → 设备与服务 → Pulse Check → 配置 → 阈值 中关闭 **标记为久未上报前先 ping**。\n\n一旦有 ping 成功，此消息会自动消失。"
+    },
+    "z2m_availability_off": {
+      "title": "Zigbee2MQTT 不会报告离线设备",
+      "description": "在 `{base_topic}` 上发布的 Zigbee2MQTT 关闭了可用性（availability）功能，因此停止工作的 Zigbee 设备会一直显示最后的状态，而不会变为不可用。这样 Pulse Check 只有在电池设备静默足够久之后才会发现它，而市电供电的设备则完全发现不了。\n\n请在 Zigbee2MQTT 的 **Settings → Availability** 中开启，或在其 `configuration.yaml` 中设置：\n\n```yaml\navailability:\n  enabled: true\n```\n\n然后重启 Zigbee2MQTT。它会自行 ping 市电设备，并在电池设备 25 小时没有消息后将其标记为不可用，Pulse Check 会将两者都显示为离线。\n\n开启可用性后，此问题会自动消失。"
     }
   }
 }

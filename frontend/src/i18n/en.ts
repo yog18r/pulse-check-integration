@@ -122,6 +122,16 @@ export const en = {
   'rows.show_more': { one: 'Show {count} more', other: 'Show {count} more' },
   'rows.show_less': 'Show less',
 
+  'outage.name': '{integration} ({title})',
+  'outage.failed': '{integration} failed to start',
+  'outage.failed_reason': '{integration} failed to start: {reason}',
+  'outage.retrying': '{integration} cannot connect and keeps trying',
+  'outage.retrying_reason': '{integration} cannot connect and keeps trying: {reason}',
+  'outage.unreachable':
+    'Every device of {integration} is offline: check its hub, cloud service or connection',
+  'outage.devices': { one: '{count} device offline', other: '{count} devices offline' },
+  'outage.open': 'Open',
+
   'integration.title': 'Integration: {platform}',
   'integration.phone': 'Phone',
   'integration.unknown': 'Unknown',

@@ -106,6 +106,10 @@
 .content .notice {
   margin: 8px 16px;
 }
+/* Integrations that are down, above the Connectivity list. */
+.outages .notice {
+  margin: 0 16px 8px;
+}
 .noticebutton {
   appearance: none;
   border: 1px solid var(--divider-color, #e0e0e0);

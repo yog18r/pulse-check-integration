@@ -27,6 +27,16 @@
     "one": "{integration}: {count} weiteres Gerät offline oder ohne Meldung:",
     "other": "{integration}: {count} weitere Geräte offline oder ohne Meldung:"
   },
+  "outage_name": "{integration} ({title})",
+  "outage_failed": "{integration} konnte nicht starten.",
+  "outage_failed_reason": "{integration} konnte nicht starten: {reason}",
+  "outage_retrying": "{integration} kann keine Verbindung herstellen und versucht es weiter.",
+  "outage_retrying_reason": "{integration} kann keine Verbindung herstellen und versucht es weiter: {reason}",
+  "outage_unreachable": "Alle Geräte von {integration} sind offline: Prüfe Hub, Cloud-Dienst oder Verbindung.",
+  "outage_devices": {
+    "one": "{count} Gerät offline:",
+    "other": "{count} Geräte offline:"
+  },
   "action_mark_replaced": "Als ersetzt markieren",
   "action_mark_charged": "Als geladen markieren",
   "action_remind_later": "Später erinnern",

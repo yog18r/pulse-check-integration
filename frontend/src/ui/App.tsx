@@ -47,6 +47,7 @@ import { DeviceRow } from './DeviceRow';
 import { EmptyState } from './EmptyState';
 import { GroupedRows } from './GroupedRows';
 import { I18nContext } from './i18n';
+import { OutageNotices } from './OutageNotices';
 import { useHistory, type HistoryRequest } from './useHistory';
 import { CARD_VERSION } from '../version';
 import { useNow } from './useNow';
@@ -532,6 +533,10 @@ export function App({ hassBox, config, onOpenDevice, onSnapshot }: AppProps) {
                 )}
               />
             ))}
+
+          {activeTab === 'connectivity' && (
+            <OutageNotices outages={snapshot.outages} isAdmin={isAdmin} />
+          )}
 
           {activeTab === 'connectivity' &&
             (connectivity.length === 0 ? (
