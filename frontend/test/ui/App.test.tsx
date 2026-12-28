@@ -5,7 +5,7 @@
  * themselves are the integration's; these tests check that its data
  * reaches the screen and that clicks do what the labels promise.
  */
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { DEFAULT_CONFIG, type ResolvedConfig } from '../../src/card/config';
@@ -13,7 +13,7 @@ import type { Snapshot } from '../../src/card/snapshot';
 import type { HassBox, HassLike } from '../../src/core/types';
 import { translator } from '../../src/i18n';
 import { CARD_VERSION } from '../../src/version';
-import { App } from '../../src/ui/App';
+import { ANSWERED_MS, App } from '../../src/ui/App';
 import { FIXED_NOW } from '../fixtures/hass';
 import {
   deviceEntry,
@@ -716,6 +716,41 @@ describe('App, ping', () => {
     await screen.findByText('⚠️ 6 devices need attention');
     expect(screen.queryByRole('button', { name: `Ping ${QUIET}` })).not.toBeInTheDocument();
     expect(screen.getByText(/Garage Multisensor answered/)).toBeInTheDocument();
+  });
+
+  it('takes down each answered line ten seconds after its own answer', async () => {
+    const { callService } = await open();
+    vi.useFakeTimers({
+      now: FIXED_NOW,
+      toFake: ['Date', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'],
+    });
+    const settle = () =>
+      act(async () => {
+        for (let i = 0; i < 5; i++) await Promise.resolve();
+      });
+    nextServiceCall(callService, answering('answered'));
+    fireEvent.click(ping());
+    await settle();
+    expect(screen.getByText(/Garage Multisensor answered/)).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(ANSWERED_MS - 1000);
+    });
+    nextServiceCall(callService, answering('answered'));
+    fireEvent.click(screen.getByRole('button', { name: 'Ping Bedroom Temp & Humidity' }));
+    await settle();
+    expect(screen.getByText(/Bedroom Temp & Humidity answered/)).toBeInTheDocument();
+
+    // The first line's ten seconds are up; the later answer does not hold it.
+    act(() => {
+      vi.advanceTimersByTime(1500);
+    });
+    expect(screen.queryByText(/Garage Multisensor answered/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Bedroom Temp & Humidity answered/)).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(ANSWERED_MS);
+    });
+    expect(screen.queryByText(/answered/)).not.toBeInTheDocument();
   });
 
   it('gives each device its own line', async () => {

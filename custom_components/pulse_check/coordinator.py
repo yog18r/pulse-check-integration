@@ -480,8 +480,8 @@ class PulseCheckCoordinator(DataUpdateCoordinator[PulseCheckData]):
 
         An entity with no device is stored as `entity:<entity_id>`. When an
         integration later gives it a device (FoxESS did for its battery
-        sensor), those settings, snooze and replacement history would never
-        apply again. They move to the device, unless it has its own already.
+        sensor), those settings, snooze, replacement history and charging
+        mark would never apply again. They move to the device, unless it has its own already.
         Returns True when anything moved.
         """
         moved = False
@@ -493,7 +493,7 @@ class PulseCheckCoordinator(DataUpdateCoordinator[PulseCheckData]):
                 continue
             if device_id in data["device_settings"]:
                 continue  # the device has settings of its own: leave both alone
-            for section in ("device_settings", "snoozes", "history", "heard"):
+            for section in ("device_settings", "snoozes", "history", "heard", "charging"):
                 if key in data[section] and device_id not in data[section]:
                     data[section][device_id] = data[section].pop(key)
             _LOGGER.info("Moved the settings saved for %s to its device", key)

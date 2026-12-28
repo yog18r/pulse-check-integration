@@ -280,10 +280,40 @@ async def test_a_history_request_reads_the_recorder_at_most_twice(hass: HomeAssi
     with patch.object(tracker, "_means", means):
         found = await tracker.async_points_many(wanted)
     assert sorted(reads) == [("day", 365), ("hour", 3)]
-    # Each window gets only its own days from the longer read.
-    assert len(found[("sensor.b", 14)]) == 14
-    assert all(p.time >= now - timedelta(days=14) for p in found[("sensor.b", 14)])
-    assert len(found[("sensor.a", 365)]) == 365
+    # Each window gets only its own days from the longer read, including the
+    # day it starts in, as a read of that window alone would.
+    assert len(found[("sensor.b", 14)]) == 15
+    assert all(
+        p.time + timedelta(days=1) > now - timedelta(days=14) for p in found[("sensor.b", 14)]
+    )
+    assert len(found[("sensor.a", 365)]) == 366
+
+
+async def test_a_window_keeps_the_day_it_starts_in(hass: HomeAssistant) -> None:
+    """Daily means are dated from midnight: the day a window starts in still counts."""
+    hass.config.components.add("recorder")
+    tracker = HistoryTracker(hass)
+    now = dt_util.utcnow()
+    midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    days = [DrainPoint(midnight - timedelta(days=d), 50.0) for d in range(30)]
+    hours = [
+        DrainPoint(now.replace(minute=0, second=0, microsecond=0) - timedelta(hours=h), 50.0)
+        for h in range(80)
+    ]
+
+    async def means(
+        _sensors: set[str], _attributes: set[str], _days: int, period: str, _hourly: bool
+    ) -> dict[str, list[DrainPoint]]:
+        return {"sensor.a": days if period == "day" else hours}
+
+    with patch.object(tracker, "_means", means):
+        found = await tracker.async_points_many([("sensor.a", 14, False), ("sensor.a", 2, False)])
+    start = now - timedelta(days=14)
+    oldest = min(p.time for p in found[("sensor.a", 14)])
+    # The midnight before the start: that day's mean covers the window's first hours.
+    assert oldest <= start < oldest + timedelta(days=1)
+    oldest_hour = min(p.time for p in found[("sensor.a", 2)])
+    assert oldest_hour <= now - timedelta(days=2) < oldest_hour + timedelta(hours=1)
 
 
 # -- the websocket ------------------------------------------------------------

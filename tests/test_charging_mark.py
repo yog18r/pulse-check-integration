@@ -119,6 +119,24 @@ async def test_undo_takes_back_the_charge_and_the_mark(
     assert coordinator.replacements.last_event(kitchen) is None
 
 
+async def test_a_second_tap_is_the_same_charge(
+    hass: HomeAssistant,
+    fixture_snapshot: dict[str, Any],
+    freezer: FrozenDateTimeFactory,
+    fixed_now: datetime,
+) -> None:
+    """A double tap records one charge, so one Undo takes back the charge and the mark."""
+    coordinator, kitchen = await _low_kitchen(hass, fixture_snapshot, freezer, fixed_now)
+    await hass.services.async_call(DOMAIN, "mark_charged", {"device_id": kitchen}, blocking=True)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert [e["kind"] for e in coordinator.store.history[kitchen]["events"]] == ["charged"]
+
+    await hass.services.async_call(DOMAIN, "undo_mark", {"device_id": kitchen}, blocking=True)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert coordinator.replacements.last_event(kitchen) is None
+    assert kitchen not in coordinator.store.charging
+
+
 async def test_a_fast_charge_after_marking_is_one_charge_not_two(
     hass: HomeAssistant,
     fixture_snapshot: dict[str, Any],

@@ -40,7 +40,7 @@ from homeassistant.helpers import (
 )
 from icmplib import ICMPLibError, SocketPermissionError, async_ping
 
-from .const import DOMAIN
+from .const import CONF_PING_QUIET, DEFAULT_PING_QUIET, DOMAIN
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -156,8 +156,15 @@ async def async_ask_device(hass: HomeAssistant, device_id: str) -> PingResult:
 
 
 def _follow_permission(hass: HomeAssistant, outcome: PingOutcome) -> None:
-    """Raise the repair when the system forbids pings; clear it once one gets through."""
+    """Raise the repair when the system forbids pings; clear it once one gets through.
+
+    Raised only while "Ping before marking quiet" is on: that is what it
+    is about, and turning it off is one of the fixes it offers. A ping
+    asked for by hand with it off is refused without one.
+    """
     if outcome == "pings_not_allowed":
+        if not _pinging_before_quiet(hass):
+            return
         ir.async_create_issue(
             hass,
             DOMAIN,
@@ -169,6 +176,13 @@ def _follow_permission(hass: HomeAssistant, outcome: PingOutcome) -> None:
         )
     else:
         clear_pings_not_allowed(hass)
+
+
+def _pinging_before_quiet(hass: HomeAssistant) -> bool:
+    """Whether Pulse Check's option to ping before marking quiet is on."""
+    entries = hass.config_entries.async_entries(DOMAIN)
+    options = entries[0].options if entries else {}
+    return bool(options.get(CONF_PING_QUIET, DEFAULT_PING_QUIET))
 
 
 def clear_pings_not_allowed(hass: HomeAssistant) -> None:

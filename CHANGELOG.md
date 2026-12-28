@@ -4,6 +4,21 @@ What changed in each release of Pulse Check. The section for a version is
 also its release notes on GitHub, which is what HACS shows when it offers
 the update.
 
+## Unreleased
+
+### Fixed
+- A sparkline keeps the day (or hour) its window starts in, which it lost
+  when history reads were combined in 0.2.21.
+- Tapping *Mark charged* again while a battery counts as charging no longer
+  records a second charge, so one Undo takes back the charge and the
+  "charging now" mark together.
+- A "charging now" mark moves with the rest when an entity with no device
+  is given one by its integration.
+- Each "it answered" line on the card goes ten seconds after its own
+  answer; a later answer no longer keeps an earlier line up.
+- The repair for blocked pings is not raised while *Ping before marking
+  quiet* is off: a ping from the card's button is refused without it.
+
 ## 0.2.25 - 2026-12-12
 
 ### Added

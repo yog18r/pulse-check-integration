@@ -77,6 +77,11 @@ async def test_settings_follow_an_entity_onto_its_new_device(
     await hass.services.async_call(
         DOMAIN, "snooze", {"device_id": ORPHAN, "days": 2}, blocking=True
     )
+    # Low, and being charged by the user's word.
+    remote = hass.states.get("sensor.remote_battery_template")
+    assert remote is not None
+    hass.states.async_set(remote.entity_id, "10", remote.attributes)
+    coordinator.store.mark_charging(ORPHAN, {"at": fixed_now.isoformat(), "from": 10})
 
     host = MockConfigEntry(domain="template")
     host.add_to_hass(hass)
@@ -91,6 +96,9 @@ async def test_settings_follow_an_entity_onto_its_new_device(
     assert ORPHAN not in store.device_settings
     assert store.device_settings[device.id]["battery_type"] == "CR2032"
     assert device.id in store.data["snoozes"]
+    # So does a "charging now" mark.
+    assert ORPHAN not in store.charging
+    assert store.charging[device.id]["from"] == 10
     assert coordinator.core_config.device_settings
     [moved] = [s for s in coordinator.core_config.device_settings if s.device_id == device.id]
     assert moved.battery_type == "CR2032"

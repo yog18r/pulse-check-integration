@@ -391,6 +391,20 @@ async def test_a_blocked_ping_raises_a_repair_that_a_working_one_clears(
     assert _issue(hass) is None
 
 
+async def test_with_pinging_off_a_refused_ping_raises_no_repair(
+    hass: HomeAssistant, config_entry: MockConfigEntry, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The card's button still pings; the repair would only say to turn off what is off."""
+    monkeypatch.setattr(ping, "_warned_no_icmp", True)
+    _coordinator, device = await _set_up(hass, config_entry, **{CONF_PING_QUIET: False})
+    with patch(
+        "custom_components.pulse_check.ping.async_ping",
+        AsyncMock(side_effect=SocketPermissionError(False)),
+    ):
+        assert (await ping.async_ask_device(hass, device.id)).outcome == "pings_not_allowed"
+    assert _issue(hass) is None
+
+
 async def test_turning_pinging_off_takes_the_repair_away(
     hass: HomeAssistant, config_entry: MockConfigEntry
 ) -> None:

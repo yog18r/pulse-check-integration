@@ -340,9 +340,13 @@ class HistoryTracker:
             points = await self._means(
                 sensors, attributes, longest, "hour" if hourly else "day", hourly
             )
+            # A point is dated from the start of its hour or day, so the
+            # one the window starts in is kept, as a read of that window
+            # alone kept it.
+            bucket = timedelta(hours=1) if hourly else timedelta(days=1)
             for entity_id, days, _attribute in group:
                 start = now - timedelta(days=days)
                 found[(entity_id, days)] = [
-                    point for point in points.get(entity_id, []) if point.time >= start
+                    point for point in points.get(entity_id, []) if point.time + bucket > start
                 ]
         return found

@@ -81,6 +81,8 @@ interface PingResult {
   deviceId: string;
   name: string;
   outcome: PingOutcome;
+  /** Which ping it was: a device asked again gets a new line, timed on its own. */
+  seq: number;
 }
 
 /**
@@ -334,18 +336,37 @@ export function App({ hassBox, config, onOpenDevice, onSnapshot }: AppProps) {
   // why. Its line goes by itself; one that did not answer needs reading.
   const [pinging, setPinging] = useState<ReadonlySet<string>>(new Set());
   const [pingResults, setPingResults] = useState<readonly PingResult[]>([]);
+  const nextPing = useRef(0);
+  // Each "it answered" line has its own timer, so one arriving later
+  // never keeps an earlier one up. Cleared when the card goes.
+  const answeredTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  useEffect(() => {
+    const timers = answeredTimers.current;
+    return () => {
+      for (const timer of timers) clearTimeout(timer);
+      timers.clear();
+    };
+  }, []);
   const dropPingResult = useCallback((deviceId: string) => {
     setPingResults((results) => results.filter((r) => r.deviceId !== deviceId));
   }, []);
   const handlePing = useCallback(
     (device: DeviceHealth) => {
       const { deviceId, name } = device;
+      const seq = nextPing.current++;
       setPinging((ids) => new Set(ids).add(deviceId));
       dropPingResult(deviceId);
       pingDevice(hassBox.latest, deviceId)
         .then(
           (outcome) => {
-            setPingResults((results) => [...results, { deviceId, name, outcome }]);
+            setPingResults((results) => [...results, { deviceId, name, outcome, seq }]);
+            if (outcome !== 'answered') return;
+            const timers = answeredTimers.current;
+            const timer = setTimeout(() => {
+              timers.delete(timer);
+              setPingResults((results) => results.filter((r) => r.seq !== seq));
+            }, ANSWERED_MS);
+            timers.add(timer);
           },
           (err: unknown) => {
             setFailure({ text: t.t('failed.ping', { name }), reason: errorMessage(err) });
@@ -357,15 +378,6 @@ export function App({ hassBox, config, onOpenDevice, onSnapshot }: AppProps) {
     },
     [hassBox, t, dropPingResult],
   );
-  useEffect(() => {
-    if (!pingResults.some((r) => r.outcome === 'answered')) return;
-    const timer = setTimeout(() => {
-      setPingResults((results) => results.filter((r) => r.outcome !== 'answered'));
-    }, ANSWERED_MS);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [pingResults]);
 
   if (status !== 'ready' || !snapshot) {
     return (

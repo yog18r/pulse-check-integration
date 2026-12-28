@@ -231,6 +231,10 @@ async def _mark_charged(call: ServiceCall) -> None:
     # charging until it has climbed out of the warning range (core/charging.py).
     coordinator = _coordinator(call.hass)
     device_id = resolve_device_id(coordinator, call.data[ATTR_DEVICE_ID])
+    # Already charging by the user's word: a second tap (a double tap, or
+    # the card and a phone button both) is the same charge, not another.
+    if device_id in coordinator.store.charging:
+        return
     now = dt_util.utcnow()
     battery = coordinator.data.by_id[device_id].battery
     coordinator.replacements.record(device_id, "charged", now, None)
