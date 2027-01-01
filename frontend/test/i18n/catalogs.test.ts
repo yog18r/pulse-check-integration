@@ -41,7 +41,7 @@ describe('catalogs', () => {
       const catalog = CATALOGS[language]!;
       expect(Object.keys(catalog).sort()).toEqual(Object.keys(en).sort());
       for (const [key, english] of Object.entries(en)) {
-        const translated: string | PluralForms = catalog[key as keyof typeof en];
+        const translated = catalog[key as keyof typeof en];
         if (typeof english === 'string') {
           expect(typeof translated, key).toBe('string');
           const text = translated as string;

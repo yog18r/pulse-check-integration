@@ -4,4 +4,4 @@
  * installed version without importing the entry point, which registers the
  * custom elements as a side effect.
  */
-export const CARD_VERSION: string = __CARD_VERSION__;
+export const CARD_VERSION = __CARD_VERSION__;

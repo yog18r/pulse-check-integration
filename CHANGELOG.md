@@ -34,6 +34,9 @@ the update.
   answer; a later answer no longer keeps an earlier line up.
 - The repair for blocked pings is not raised while *Ping before marking
   quiet* is off: a ping from the card's button is refused without it.
+- A device that answers a ping no longer turns quiet again when a
+  recompute already under way ends just after the answer: it wrote the
+  older "last heard" time back over the answer's.
 
 ## 0.2.25 - 2026-12-12
 

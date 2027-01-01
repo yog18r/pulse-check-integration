@@ -465,15 +465,28 @@ class PulseCheckStore:
         Home Assistant gives every unavailable entity a fresh timestamp at a
         restart, so a device that was already offline would otherwise read
         "last heard just now". Written at most every `HEARD_SAVE_EVERY`.
+
+        A time only moves forward: a recompute that read the store before a
+        device answered a ping must not write the older time back over the
+        answer. One in the future (the clock was wrong) may be corrected.
         """
         stored: dict[str, str] = self.data["heard"]
         for device_id, moment in heard:
             if moment is None:
                 continue
             iso = to_iso(moment)
-            if stored.get(device_id) != iso:
-                stored[device_id] = iso
-                self._heard_dirty = True
+            previous = stored.get(device_id)
+            if previous == iso:
+                continue
+            if previous is not None:
+                try:
+                    known = as_utc(datetime.fromisoformat(previous))
+                except TypeError, ValueError:
+                    known = None
+                if known is not None and as_utc(moment) < known <= as_utc(now):
+                    continue
+            stored[device_id] = iso
+            self._heard_dirty = True
         if self._heard_dirty and (
             self._heard_saved is None or now - self._heard_saved >= HEARD_SAVE_EVERY
         ):
