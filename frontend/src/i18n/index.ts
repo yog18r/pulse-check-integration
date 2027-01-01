@@ -116,4 +116,4 @@ export function translator(language?: string): Translator {
 }
 
 /** English, for code that runs before any `hass` is known, and for tests. */
-export const EN: Translator = translator(FALLBACK_LANGUAGE);
+export const EN = translator(FALLBACK_LANGUAGE);

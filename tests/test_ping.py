@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import threading
 from datetime import timedelta
+from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -18,7 +20,7 @@ from homeassistant.helpers import (
 from icmplib import SocketPermissionError
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.pulse_check import ping
+from custom_components.pulse_check import coordinator as coordinator_module, ping
 from custom_components.pulse_check.const import CONF_PING_QUIET, DOMAIN
 from custom_components.pulse_check.coordinator import MAX_CONCURRENT_PINGS, PulseCheckCoordinator
 from custom_components.pulse_check.ping import async_ping_device, device_address
@@ -481,6 +483,55 @@ async def test_an_answer_to_the_action_counts_as_heard(
     assert not health.is_quiet
     assert health.last_heard is not None
     assert abs(health.last_heard - coordinator.data.computed_at) < timedelta(milliseconds=1)
+
+
+async def test_an_answer_outlasts_a_recompute_already_under_way(
+    hass: HomeAssistant, config_entry: MockConfigEntry, freezer: FrozenDateTimeFactory
+) -> None:
+    """A recompute that began before the answer must not undo it.
+
+    It read "last heard" before the answer came in, and ends after: it used
+    to store that older time over the answer's, so the recompute the answer
+    asks for, queued behind it, found the device quiet again.
+    """
+    coordinator, device = await _set_up(hass, config_entry, **{CONF_PING_QUIET: False})
+    await _later(hass, coordinator, freezer, 25)
+    assert coordinator.data.by_id[device.id].is_quiet
+
+    real = coordinator_module._analyse
+    started, release = threading.Event(), threading.Event()
+    calls = 0
+
+    def analyse(*args: Any) -> Any:
+        nonlocal calls
+        calls += 1
+        if calls == 1:  # the recompute under way: held until the answer is in
+            started.set()
+            release.wait(5)
+        return real(*args)
+
+    heard_before = coordinator.store.data["heard"].get(device.id)
+    with (
+        patch.object(coordinator_module, "_analyse", analyse),
+        patch(PING_ADDRESS, AsyncMock(return_value=True)),
+    ):
+        under_way = hass.async_create_task(coordinator.async_refresh())
+        assert await hass.async_add_executor_job(started.wait, 5)
+        answer = hass.async_create_task(_ping_action(hass, device.id))
+        for _ in range(100):
+            if coordinator.store.data["heard"].get(device.id) != heard_before:
+                break
+            await asyncio.sleep(0)
+        # Give the answer's own recompute every chance to run.
+        for _ in range(100):
+            await asyncio.sleep(0)
+        release.set()
+        await under_way
+        assert (await answer)["answered"] is True
+        await hass.async_block_till_done()
+
+    assert not coordinator.data.by_id[device.id].is_quiet
+    assert coordinator.store.data["heard"][device.id] != heard_before
 
 
 async def test_the_action_says_why_a_device_cannot_be_asked(
